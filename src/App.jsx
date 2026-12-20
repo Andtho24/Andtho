@@ -9,6 +9,7 @@ import GameLibrary from './components/GameLibrary';
 import GameDetail from './components/GameDetail';
 import GameForm from './components/GameForm';
 import BackupModal from './components/BackupModal';
+import PoolPicker from './components/PoolPicker';
 import Footer from './components/Footer';
 import StatsDashboard from './components/StatsDashboard';
 import HomePreview from './components/HomePreview';
@@ -113,6 +114,7 @@ export default function App() {
   const [form, setForm] = useState(null);
   const [backupOpen, setBackupOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [pickOpen, setPickOpen] = useState(false);
   const [finishingId, setFinishingId] = useState(null);
   const [legacy, setLegacy] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -703,7 +705,7 @@ export default function App() {
         ) : view === 'top' ? (
           <TopList games={games} editMode={editMode} onOpen={setDetailId} />
         ) : (
-          <GameLibrary games={games} upNextId={upNext?.id} ui={ui} setUi={setUi} editMode={editMode} onOpen={setDetailId} onAdd={openAdd} />
+          <GameLibrary games={games} upNextId={upNext?.id} ui={ui} setUi={setUi} editMode={editMode} onOpen={setDetailId} onAdd={openAdd} onPickPool={() => setPickOpen(true)} />
         )}
       </main>
 
@@ -763,6 +765,17 @@ export default function App() {
           storeCover={storeCover}
           onCancel={() => setForm(null)}
           onSave={saveGame}
+        />
+      )}
+      {pickOpen && editMode && (
+        <PoolPicker
+          games={games}
+          pool={pool}
+          onClose={() => setPickOpen(false)}
+          onPick={(e) => {
+            setPickOpen(false);
+            setForm({ game: null, preset: { title: e.title, releaseYear: e.year, cover: e.cover || '' } });
+          }}
         />
       )}
       {backupOpen && (
