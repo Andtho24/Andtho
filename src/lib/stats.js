@@ -20,18 +20,21 @@ export function computeStats(games) {
   }
   const platforms = [...pMap.values()].sort((a, b) => b.hours - a.hours || b.count - a.count);
 
-  // Sjanger: flest fullførte, likt antall avgjøres av snittscore
+  // Sjanger: alle spill du har spilt (fullført, eller med timer registrert – f.eks. det du spiller nå).
+  // Flest spill først; likt antall avgjøres av timer og så snittscore (bare spill med karakter teller i snittet).
   const gMap = new Map();
-  for (const { g, s } of done.map((g) => ({ g, s: scoreOf(g) }))) {
-    if (!g.genre) continue;
-    const e = gMap.get(g.genre) ?? { name: g.genre, count: 0, sum: 0 };
+  for (const g of games) {
+    if (!g.genre || !(g.status === 'completed' || Number(g.hours) > 0)) continue;
+    const e = gMap.get(g.genre) ?? { name: g.genre, count: 0, hours: 0, sum: 0, rated: 0 };
     e.count += 1;
-    e.sum += s ?? 0;
+    e.hours += Number(g.hours) || 0;
+    const sc = g.status === 'completed' ? scoreOf(g) : null;
+    if (sc != null) { e.sum += sc; e.rated += 1; }
     gMap.set(g.genre, e);
   }
   const genres = [...gMap.values()]
-    .map((e) => ({ ...e, avg: Math.round((e.sum / e.count) * 10) / 10 }))
-    .sort((a, b) => b.count - a.count || b.avg - a.avg);
+    .map((e) => ({ ...e, hours: Math.round(e.hours * 10) / 10, avg: e.rated ? Math.round((e.sum / e.rated) * 10) / 10 : null }))
+    .sort((a, b) => b.count - a.count || b.hours - a.hours || (b.avg ?? 0) - (a.avg ?? 0));
 
   const avg = scored.length ? Math.round((scored.reduce((a, x) => a + x.s, 0) / scored.length) * 10) / 10 : null;
 

@@ -1,6 +1,9 @@
 import { CircleCheck, Clock, Monitor, Star, Tag } from 'lucide-react';
 import { fmtInt, fmtScore } from '../lib/format';
 import { genreLabel } from '../lib/constants';
+
+const genreSub = (g) =>
+  [`${g.count} ${g.count === 1 ? 'game' : 'games'} played`, `${fmtInt(g.hours)} h`, g.avg != null ? `average ${fmtScore(g.avg)}` : null].filter(Boolean).join(' · ');
 import { PlatinumIcon } from './Platinum';
 
 function Tile({ icon: Icon, iconNode, label, value, unit, accent, children }) {
@@ -119,14 +122,14 @@ export default function StatsDashboard({ stats }) {
           icon={Tag}
           title="Favourite genre"
           lead={topGenre && genreLabel(topGenre.name)}
-          leadSub={topGenre ? `${topGenre.count} completed · average ${fmtScore(topGenre.avg)}` : ''}
+          leadSub={topGenre ? genreSub(topGenre) : ''}
           rows={stats.genres.map((g) => ({
             name: genreLabel(g.name),
             value: g.count,
-            display: `${g.count} · ${fmtScore(g.avg)}`,
-            tip: `${genreLabel(g.name)}: ${g.count} completed games, average ${fmtScore(g.avg)}`,
+            display: g.avg != null ? `${g.count} · ${fmtScore(g.avg)}` : `${g.count} · ${fmtInt(g.hours)} h`,
+            tip: `${genreLabel(g.name)}: ${genreSub(g)}`,
           }))}
-          empty="No completed games with a genre yet."
+          empty="No played games with a genre yet."
         />
       </div>
     </section>
