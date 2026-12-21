@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpDown, Bookmark, CalendarClock, CircleCheck, Gamepad2, LayoutGrid, Library, Monitor, Plus, Radio, Search, Tag, Trophy, X } from 'lucide-react';
+import { withTransition } from './fx';
+import { ArrowUpDown, Bookmark, CalendarClock, CircleCheck, Gamepad2, Dices, LayoutGrid, Library, Monitor, Plus, Radio, Search, Tag, Trophy, X } from 'lucide-react';
 import GameCard from './GameCard';
 import { SelectBox } from './ui';
 import { PlatinumIcon } from './Platinum';
@@ -36,7 +37,8 @@ function sortGames(list, sort) {
 
 export default function GameLibrary({ games, upNextId, ui, setUi, editMode, onOpen, onAdd, onPickPool }) {
   const [query, setQuery] = useState('');
-  const set = (patch) => setUi((u) => ({ ...u, ...patch }));
+  // Filter- og fanebytter glir på plass (View Transitions), se fx.jsx.
+  const set = (patch) => withTransition(() => setUi((u) => ({ ...u, ...patch })));
 
   const counts = useMemo(() => {
     const c = { all: games.length, playing: 0, completed: 0, planned: 0, backlog: 0 };
@@ -84,18 +86,18 @@ export default function GameLibrary({ games, upNextId, ui, setUi, editMode, onOp
       </p>
       {editMode && (
         <div className="mt-5 flex flex-wrap gap-2.5">
-          <button type="button" onClick={onAdd} className="btn-primary">
+          <button type="button" onClick={onAdd} className="btn-primary admin-fade rounded-full px-5 shadow-[0_8px_24px_-10px_rgb(56_189_248)]">
             <Plus size={18} /> Add game
           </button>
           {onPickPool && (
-            <button type="button" onClick={onPickPool} className="btn-ghost">
-              <Library size={18} /> Pick from the game pool
+            <button type="button" onClick={onPickPool} className="btn-ghost admin-fade rounded-full px-5">
+              <Dices size={18} /> Pick from the game pool
             </button>
           )}
         </div>
       )}
 
-      <div role="tablist" aria-label="Status" className="no-scrollbar -mx-4 mt-7 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <div role="tablist" aria-label="Status" className="no-scrollbar glass -mx-4 mt-7 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full p-1.5 sm:mx-0">
         {TABS.map(({ id, label, icon: Icon }) => {
           const active = ui.tab === id;
           return (
@@ -105,16 +107,17 @@ export default function GameLibrary({ games, upNextId, ui, setUi, editMode, onOp
               role="tab"
               aria-selected={active}
               onClick={() => set({ tab: id })}
-              className={`flex h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-[15px] font-semibold transition ${
+              style={active ? { viewTransitionName: 'lib-tab' } : undefined}
+              className={`relative flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[15px] font-semibold transition-colors ${
                 active
-                  ? 'bg-cyan-400/10 text-cyan-300 ring-1 ring-inset ring-cyan-400/50'
+                  ? 'bg-cyan-400/15 text-cyan-200 shadow-[inset_0_0_0_1px_rgb(56_189_248/0.55),0_0_24px_-6px_rgb(56_189_248/0.6)]'
                   : 'text-slate-400 hover:bg-white/5 hover:text-white'
               }`}
             >
               <Icon size={16} />
               {label}
               <span
-                className={`rounded-md px-1.5 py-0.5 text-[13px] tabular-nums leading-none ${
+                className={`rounded-full px-1.5 py-0.5 font-mono text-[12px] leading-none ${
                   active ? 'bg-cyan-400/20 text-cyan-200' : 'bg-white/[0.06] text-slate-400'
                 }`}
               >

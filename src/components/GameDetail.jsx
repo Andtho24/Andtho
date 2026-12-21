@@ -2,6 +2,7 @@ import { CalendarCheck, CalendarClock, Clock, Flag, Gamepad2, ListPlus, Monitor,
 import { PlatinumIcon } from './Platinum';
 import Cover, { coverVars, useCoverColor } from './Cover';
 import { LiveDot, Modal } from './ui';
+import { LiquidBar } from './fx';
 import { CRITERIA, STATUS, genreLabel } from '../lib/constants';
 import { fmtHours, fmtMonth, fmtScore, scoreLabel, totalScore, trophyInfo, trophyLong } from '../lib/format';
 
@@ -49,39 +50,42 @@ export default function GameDetail({ game, editMode, isUpNext, onClose, onEdit, 
   const { rgb, ready } = useCoverColor(game.cover, game.title);
 
   return (
-    <Modal onClose={onClose} labelledBy="detail-title" maxWidth="max-w-4xl">
-      <div style={coverVars(rgb)} className="relative isolate grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <Modal onClose={onClose} labelledBy="detail-title" maxWidth="sm:max-w-[640px]" drawer>
+      <div style={coverVars(rgb)} className="relative isolate">
         <span
           className={`pointer-events-none absolute -left-24 -top-24 -z-10 h-[26rem] w-[26rem] rounded-full bg-[rgb(var(--cover)/0.22)] blur-[90px] transition-opacity duration-700 ${
             ready ? 'opacity-100' : 'opacity-0'
           }`}
           aria-hidden="true"
         />
-        <div className="p-4 pb-0 sm:p-6 sm:pb-0 md:pb-6 md:pr-0">
-          <div className="relative mx-auto max-w-[420px] md:max-w-none">
-            <span className={`cover-glow ${ready ? 'opacity-60' : 'opacity-0'}`} aria-hidden="true" />
+        <div className="relative h-64 overflow-hidden sm:h-72" aria-hidden="true">
+          <Cover cover={game.cover} title={game.title} className="absolute inset-0 h-full w-full scale-125 opacity-60 blur-2xl saturate-150" />
+          <span className="absolute inset-0 bg-gradient-to-b from-black/10 via-[#0d121a]/40 to-[#0d121a]" />
+          <span className="absolute inset-0 bg-[radial-gradient(60%_80%_at_30%_30%,rgb(var(--cover)/0.35),transparent_70%)]" />
+        </div>
+        <div className="relative -mt-44 flex items-end gap-5 px-5 sm:-mt-48 sm:px-7">
+          <div className="relative w-36 shrink-0 sm:w-44">
+            <span className={`cover-glow ${ready ? 'opacity-70' : 'opacity-0'}`} aria-hidden="true" />
             <Cover cover={game.cover} title={game.title} alt={`Cover for ${game.title}`} eager className="cover-ring relative rounded-2xl" />
           </div>
           {game.platinum && (
-            <div className="mx-auto mt-4 flex max-w-[420px] items-center gap-3 rounded-2xl bg-cyan-400/10 p-3 ring-1 ring-inset ring-cyan-400/30 md:max-w-none">
-              <PlatinumIcon className="h-14" />
+            <div className="glass foil mb-2 flex items-center gap-2.5 rounded-2xl p-2.5 pr-4">
+              <PlatinumIcon className="h-12" />
               <div>
-                <p className="font-semibold text-cyan-200">Platinum / 100 %</p>
-                <p className="text-sm text-slate-400">
-                  {trophy?.total ? `All ${trophy.total} trophies unlocked` : 'All trophies unlocked'}
-                </p>
+                <p className="font-display font-bold text-cyan-100">Platinum</p>
+                <p className="font-mono text-[12px] text-slate-400">{trophy?.total ? `${trophy.total}/${trophy.total}` : '100%'}</p>
               </div>
             </div>
           )}
         </div>
 
-        <div className="p-5 sm:p-6 md:pl-8">
-          <p className="flex items-center gap-2 pr-12 text-sm font-semibold text-cyan-300">
+        <div className="p-5 sm:p-7">
+          <p className="flex items-center gap-2 text-sm font-semibold text-cyan-300">
             {game.status === 'playing' && <LiveDot small />}
             {STATUS[game.status].label}
             {game.status === 'playing' && game.statusNote ? ` · ${game.statusNote}` : ''}
           </p>
-          <h2 id="detail-title" className="mt-2 pr-12 font-display text-3xl font-bold leading-[1.1] tracking-tight text-white sm:text-4xl">
+          <h2 id="detail-title" className="mt-2 pr-12 font-display text-3xl font-extrabold leading-[1.08] tracking-[-0.02em] text-white sm:text-[2.4rem]">
             {game.title}
           </h2>
 
@@ -98,23 +102,21 @@ export default function GameDetail({ game, editMode, isUpNext, onClose, onEdit, 
             {(game.status === 'completed' || game.status === 'playing') && game.hours > 0 && (
               <Fact icon={Clock} label="Hours played" value={fmtHours(game.hours)} />
             )}
-            {trophy?.total && !game.platinum ? <Fact icon={Trophy} label="Troféer" value={trophyLong(trophy)} /> : null}
+            {trophy?.total && !game.platinum ? <Fact icon={Trophy} label="Trophies" value={trophyLong(trophy)} /> : null}
           </dl>
 
           {trophy && !game.platinum && (
             <div className="mt-6">
               <div className="flex items-baseline justify-between text-sm">
                 <span className="text-slate-400">Trophy progress</span>
-                <span className="font-display font-semibold tabular-nums text-white">{trophy.pct}%</span>
+                <span className="font-mono font-bold text-white">{trophy.pct}%</span>
               </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
-                <div className="cover-bar h-full rounded-full" style={{ width: `${trophy.pct}%` }} />
-              </div>
+              <LiquidBar pct={trophy.pct} className="mt-2" label="Trophy progress" />
             </div>
           )}
 
           {total != null && (
-            <div className="mt-6 rounded-2xl bg-ink-950/60 p-4 ring-1 ring-inset ring-white/[0.07] sm:p-5">
+            <div className="glass mt-6 p-4 sm:p-5">
               <div className="flex items-center gap-4">
                 <ScoreRing value={total} color={`rgb(${rgb})`} />
                 <div>
@@ -133,11 +135,9 @@ export default function GameDetail({ game, editMode, isUpNext, onClose, onEdit, 
                           <Icon size={15} className="shrink-0 text-slate-500" />
                           {label}
                         </span>
-                        <span className="font-display font-semibold tabular-nums text-white">{fmtScore(v)}</span>
+                        <span className="font-mono font-bold text-white">{fmtScore(v)}</span>
                       </div>
-                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
-                        <div className="h-full rounded-full bg-cyan-400" style={{ width: `${v * 10}%` }} />
-                      </div>
+                      <LiquidBar pct={v * 10} className="mt-1.5 !h-1.5" />
                     </li>
                   );
                 })}
@@ -153,7 +153,7 @@ export default function GameDetail({ game, editMode, isUpNext, onClose, onEdit, 
           )}
 
           {editMode && game.status !== 'completed' && (
-            <div className="mt-8 rounded-2xl bg-ink-950/60 p-3.5 ring-1 ring-inset ring-white/[0.07]">
+            <div className="glass admin-fade mt-8 p-3.5">
               <p className="text-sm text-slate-400">Front page</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {game.status === 'playing' ? (
@@ -181,7 +181,7 @@ export default function GameDetail({ game, editMode, isUpNext, onClose, onEdit, 
           )}
 
           {editMode && (
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="admin-fade mt-6 flex flex-wrap gap-3">
             {game.status !== 'completed' && (
               <button type="button" onClick={onFinish} className="btn-primary">
                 <Flag size={16} /> Mark as completed

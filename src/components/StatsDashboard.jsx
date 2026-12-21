@@ -5,16 +5,19 @@ import { genreLabel } from '../lib/constants';
 const genreSub = (g) =>
   [`${g.count} ${g.count === 1 ? 'game' : 'games'} played`, `${fmtInt(g.hours)} h`, g.avg != null ? `average ${fmtScore(g.avg)}` : null].filter(Boolean).join(' · ');
 import { PlatinumIcon } from './Platinum';
+import { usePointerLight } from './Holo';
+import { CountUp, LiquidBar } from './fx';
 
-function Tile({ icon: Icon, iconNode, label, value, unit, accent, children }) {
+function Tile({ icon: Icon, iconNode, label, num, decimals = 0, unit, accent, children }) {
+  const light = usePointerLight();
   return (
-    <div className="flex flex-col rounded-2xl bg-ink-850 p-4 ring-1 ring-inset ring-white/[0.07] sm:p-5">
+    <div {...light} className="glass spot flex flex-col p-4 sm:p-5">
       <p className="flex items-center gap-2 text-sm text-slate-400">
         {iconNode ?? <Icon size={16} className={accent ? 'text-cyan-300' : 'text-slate-500'} />}
         {label}
       </p>
-      <p className={`mt-2 font-display text-3xl font-bold tabular-nums leading-none sm:text-4xl ${accent ? 'text-cyan-300' : 'text-white'}`}>
-        {value}
+      <p className={`mt-3 font-mono text-[34px] font-bold leading-none sm:text-[42px] ${accent ? 'text-cyan-300 [text-shadow:0_0_24px_rgb(56_189_248/0.5)]' : 'text-white'}`}>
+        {num == null ? '–' : <CountUp value={num} decimals={decimals} />}
         {unit && <span className="ml-1 text-lg font-semibold text-slate-500">{unit}</span>}
       </p>
       <div className="mt-auto pt-4">{children}</div>
@@ -22,43 +25,43 @@ function Tile({ icon: Icon, iconNode, label, value, unit, accent, children }) {
   );
 }
 
-function Meter({ value, label }) {
+function Meter({ value, label, tone }) {
   return (
     <div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.07]" role="img" aria-label={label}>
-        <div className="h-full rounded-full bg-cyan-400" style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
-      </div>
+      <LiquidBar pct={Math.max(0, Math.min(100, value))} tone={tone} className="!h-2" />
       <p className="mt-2 text-[13px] text-slate-400">{label}</p>
     </div>
   );
 }
 
-/** Liggende søyler: én farge (cyan), lederen sterkest, verdien skrevet ut i tekstfarge. */
+/** Liggende søyler: lederen glødende, resten dempet, verdien i monospace. */
 function BarPanel({ icon: Icon, title, lead, leadSub, rows, empty }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
+  const light = usePointerLight();
   return (
-    <div className="rounded-2xl bg-ink-850 p-5 ring-1 ring-inset ring-white/[0.07] sm:p-6">
+    <div {...light} className="glass spot p-5 sm:p-6">
       <p className="flex items-center gap-2 text-sm text-slate-400">
         <Icon size={16} className="text-cyan-300" />
         {title}
       </p>
       {rows.length ? (
         <>
-          <p className="mt-2 font-display text-3xl font-bold leading-tight text-white">{lead}</p>
+          <p className="mt-2 font-display text-3xl font-extrabold leading-tight tracking-tight text-white">{lead}</p>
           <p className="mt-1 text-[13px] text-slate-400">{leadSub}</p>
-          <ul className="mt-5 space-y-3">
+          <ul className="mt-5 space-y-3.5">
             {rows.slice(0, 5).map((r, i) => (
               <li key={r.name} title={r.tip}>
                 <div className="flex items-baseline justify-between gap-3 text-[15px]">
                   <span className={`truncate ${i === 0 ? 'font-semibold text-white' : 'text-slate-300'}`}>{r.name}</span>
-                  <span className="shrink-0 tabular-nums text-slate-400">{r.display}</span>
+                  <span className="shrink-0 font-mono text-[13px] text-slate-400">{r.display}</span>
                 </div>
-                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/[0.05]">
-                  <div
-                    className={`h-full rounded-full ${i === 0 ? 'bg-cyan-400' : 'bg-cyan-400/45'}`}
-                    style={{ width: `${Math.max(3, (r.value / max) * 100)}%` }}
-                  />
-                </div>
+                {i === 0 ? (
+                  <LiquidBar pct={Math.max(3, (r.value / max) * 100)} className="mt-1.5 !h-2" />
+                ) : (
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/[0.05]">
+                    <div className="h-full rounded-full bg-cyan-400/40 transition-[width] duration-1000" style={{ width: `${Math.max(3, (r.value / max) * 100)}%` }} />
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -76,27 +79,27 @@ export default function StatsDashboard({ stats }) {
   const topGenre = stats.genres[0];
 
   return (
-    <section className="wrap py-12 lg:py-16" aria-labelledby="stats-title">
+    <section className="wrap py-14 lg:py-20" aria-labelledby="stats-title">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 id="stats-title" className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+        <h2 id="stats-title" className="font-display text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-[2.6rem]">
           Stats
         </h2>
         <p className="text-sm text-slate-400">Calculated automatically from the games in the log</p>
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <Tile icon={CircleCheck} label="Games completed" value={fmtInt(stats.completed)}>
+        <Tile icon={CircleCheck} label="Games completed" num={stats.completed}>
           <p className="text-[13px] text-slate-400">of {fmtInt(stats.total)} games in the log</p>
         </Tile>
-        <Tile iconNode={<PlatinumIcon className="h-5" glow={false} />} label="Platinum" value={fmtInt(stats.platinum)} accent>
-          <Meter value={platRate} label={stats.completed ? `${platRate}% of completed games` : 'No completed games yet'} />
+        <Tile iconNode={<PlatinumIcon className="h-5" glow={false} />} label="Platinum" num={stats.platinum} accent>
+          <Meter tone="platinum" value={platRate} label={stats.completed ? `${platRate}% of completed games` : 'No completed games yet'} />
         </Tile>
-        <Tile icon={Clock} label="Hours played" value={fmtInt(stats.hours)} unit="h">
+        <Tile icon={Clock} label="Hours played" num={stats.hours} unit="h">
           <p className="text-[13px] text-slate-400">
             {stats.hoursPerGame != null ? `About ${fmtInt(stats.hoursPerGame)} h per game` : 'Includes the game being played now'}
           </p>
         </Tile>
-        <Tile icon={Star} label="Average score" value={fmtScore(stats.avg)} unit="/10">
+        <Tile icon={Star} label="Average score" num={stats.avg} decimals={1} unit="/10">
           <Meter
             value={(stats.avg ?? 0) * 10}
             label={stats.best ? `Highest: ${stats.best.title} (${fmtScore(stats.best.score)})` : 'No scores yet'}

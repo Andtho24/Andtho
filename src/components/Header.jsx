@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Plus, Radio } from 'lucide-react';
+import { Eye, EyeOff, Plus, Twitch } from 'lucide-react';
 import { BRAND, CHANNEL } from '../lib/constants';
 
 export const NAV = [
@@ -32,7 +32,7 @@ export default function Header({ view, editMode, canEdit, viewerPreview, onToggl
                 key={n.id}
                 href={n.href}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex h-full items-center px-3.5 text-[15px] font-semibold transition ${
+                className={`relative flex h-full items-center px-3.5 font-display text-[15px] font-semibold transition ${
                   active ? 'text-white' : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -48,11 +48,11 @@ export default function Header({ view, editMode, canEdit, viewerPreview, onToggl
             href={CHANNEL.twitch}
             target="_blank"
             rel="noopener noreferrer"
-            className={`h-11 items-center gap-2 rounded-lg px-3 text-[15px] text-slate-300 transition hover:bg-white/5 hover:text-white lg:inline-flex ${
+            className={`h-10 items-center gap-2 rounded-full bg-[#9146ff] px-4 text-[14.5px] font-semibold text-white shadow-[0_8px_24px_-10px_#9146ff] transition hover:bg-[#a970ff] lg:inline-flex ${
               editMode ? 'hidden' : 'inline-flex'
             }`}
           >
-            <Radio size={16} /> Twitch
+            <Twitch size={17} /> Twitch
           </a>
 
           {canEdit && (
@@ -73,7 +73,7 @@ export default function Header({ view, editMode, canEdit, viewerPreview, onToggl
           )}
 
           {editMode && (
-            <button type="button" onClick={onAdd} className="btn-primary ml-1 px-3.5">
+            <button type="button" onClick={onAdd} className="btn-primary admin-fade ml-1 rounded-full px-4 shadow-[0_8px_24px_-10px_rgb(56_189_248)]">
               <Plus size={18} strokeWidth={2.6} />
               <span className="sm:hidden">Add</span>
               <span className="hidden sm:inline">Add game</span>

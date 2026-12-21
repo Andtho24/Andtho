@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CloudUpload, HardDriveUpload, LoaderCircle, TriangleAlert } from 'lucide-react';
 import Header, { VIEW_HASH } from './components/Header';
 import GameTheme from './components/GameTheme';
+import { withTransition } from './components/fx';
 import Wrapped, { WrappedBanner } from './components/Wrapped';
 import { wrappedAvailable } from './lib/wrapped';
 import NowPlaying from './components/NowPlaying';
@@ -197,6 +198,11 @@ export default function App() {
     };
 
     (async () => {
+      // Forhåndsvisning av redesignet: eksempeldataene i siden, alt kan prøves, ingenting lagres i Supabase.
+      if (import.meta.env.VITE_PREVIEW) {
+        setBackend({ mode: 'local', canEdit: true });
+        return;
+      }
       if (!CLAUDE_AT_START) {
         // Egen hosting? Sjekk Supabase og games.json først, så slipper seerne å vente.
         const cfg = await loadSupabaseConfig();
@@ -618,7 +624,7 @@ export default function App() {
         editMode={editMode}
         canEdit={backend.canEdit}
         viewerPreview={viewerPreview}
-        onTogglePreview={() => setViewerPreview((v) => !v)}
+        onTogglePreview={() => withTransition(() => setViewerPreview((v) => !v))}
         onAdd={openAdd}
       />
 

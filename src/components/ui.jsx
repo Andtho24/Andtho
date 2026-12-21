@@ -49,7 +49,7 @@ export function PlatinumMark({ className = '', size = 'h-9' }) {
 
 export function ScorePill({ value }) {
   return (
-    <span className="inline-flex items-baseline gap-0.5 rounded-lg bg-ink-950/85 px-2 py-1 font-display text-[15px] font-bold leading-none text-cyan-300 ring-1 ring-inset ring-cyan-400/40 backdrop-blur-md">
+    <span className="inline-flex items-baseline gap-0.5 rounded-full bg-ink-950/80 px-2.5 py-1 font-mono text-[14px] font-bold leading-none text-cyan-300 ring-1 ring-inset ring-cyan-400/40 backdrop-blur-md">
       {fmtScore(value)}
       <span className="text-[11px] font-semibold text-slate-400" aria-hidden="true">/10</span>
     </span>
@@ -80,7 +80,7 @@ export function SelectBox({ id, value, onChange, label, icon: Icon, children, cl
   );
 }
 
-export function Modal({ onClose, labelledBy, maxWidth = 'max-w-4xl', children }) {
+export function Modal({ onClose, labelledBy, maxWidth = 'max-w-4xl', drawer = false, children }) {
   const panel = useRef(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -102,7 +102,7 @@ export function Modal({ onClose, labelledBy, maxWidth = 'max-w-4xl', children })
   }, []);
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
+    <div className={`fixed inset-0 z-50 flex ${drawer ? 'items-end justify-center sm:items-stretch sm:justify-end' : 'items-end justify-center sm:items-center sm:p-6'}`}>
       <div className="absolute inset-0 animate-fade-in bg-black/70 backdrop-blur-sm" onClick={() => closeRef.current()} />
       <div
         ref={panel}
@@ -110,7 +110,11 @@ export function Modal({ onClose, labelledBy, maxWidth = 'max-w-4xl', children })
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
-        className={`relative max-h-[94dvh] w-full ${maxWidth} animate-pop-in overflow-y-auto overscroll-contain rounded-t-3xl bg-ink-850 shadow-2xl outline-none ring-1 ring-white/10 sm:rounded-3xl`}
+        className={
+          drawer
+            ? `drawer-in relative max-h-[94dvh] w-full ${maxWidth} overflow-y-auto overscroll-contain rounded-t-3xl bg-[#0d121a]/95 shadow-[-30px_0_80px_-20px_rgb(0_0_0/0.8)] outline-none ring-1 ring-white/10 backdrop-blur-2xl sm:h-full sm:max-h-none sm:rounded-none sm:rounded-l-[2rem]`
+            : `relative max-h-[94dvh] w-full ${maxWidth} animate-pop-in overflow-y-auto overscroll-contain rounded-t-3xl bg-[#0d121a]/95 shadow-2xl outline-none ring-1 ring-white/10 backdrop-blur-2xl sm:rounded-3xl`
+        }
       >
         <button
           type="button"

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { CalendarDays, ListOrdered, Monitor } from 'lucide-react';
+import { CalendarDays, Crown, ListOrdered, Monitor } from 'lucide-react';
+import { withTransition } from './fx';
 import Cover from './Cover';
 import { PlatinumIcon } from './Platinum';
 import { HoloLayers, HoloThumb, metalFor, usePointerLight } from './Holo';
@@ -8,12 +9,13 @@ import { platformInfo } from '../lib/constants';
 import { fmtHours, fmtMonth, fmtScore, scoreLabel } from '../lib/format';
 import { rankGames, rankOf } from '../lib/stats';
 
-const PEDESTAL = ['h-28', 'h-20', 'h-14'];
+const PEDESTAL = ['h-32', 'h-24', 'h-16'];
+const vtName = (id) => `rank-${String(id).replace(/[^a-zA-Z0-9_-]/g, '')}`;
 /* Gull, sølv og bronse etter plassering (delt plass gir samme metall). */
 const METAL = {
-  gold: { text: 'text-amber-200', ring: 'ring-amber-300/45', pedestal: 'from-amber-300/35 to-amber-300/[0.04] text-amber-100' },
-  silver: { text: 'text-slate-100', ring: 'ring-slate-200/35', pedestal: 'from-slate-200/30 to-slate-200/[0.03] text-slate-100' },
-  bronze: { text: 'text-orange-200', ring: 'ring-orange-300/35', pedestal: 'from-orange-400/30 to-orange-400/[0.04] text-orange-100' },
+  gold: { text: 'text-amber-200', ring: 'ring-amber-300/45', pedestal: 'metal-gold text-amber-950' },
+  silver: { text: 'text-slate-100', ring: 'ring-slate-200/35', pedestal: 'metal-silver text-slate-800' },
+  bronze: { text: 'text-orange-200', ring: 'ring-orange-300/35', pedestal: 'metal-bronze text-orange-950' },
 };
 const ORDER = ['sm:order-2', 'sm:order-1', 'sm:order-3'];
 
@@ -30,12 +32,15 @@ function PodiumCard({ e, place, onOpen }) {
   const m = METAL[metal];
   const light = usePointerLight();
   return (
-    <div className={`flex flex-col ${ORDER[place]}`}>
+    <div className={`podium-col flex flex-col ${ORDER[place]}`} style={{ viewTransitionName: vtName(e.g.id) }}>
+      {e.rank === 1 && (
+        <Crown size={34} className="crown mx-auto mb-2 hidden text-amber-300 sm:block" aria-hidden="true" />
+      )}
       <button
         type="button"
         onClick={() => onOpen(e.g.id)}
         {...light}
-        className={`holo group relative flex w-full items-center gap-4 overflow-hidden rounded-2xl bg-ink-850 p-3 text-left ring-1 ring-inset transition sm:flex-col sm:items-stretch sm:rounded-b-none sm:p-4 ${m.ring}`}
+        className={`holo spot group relative flex w-full items-center gap-4 overflow-hidden rounded-2xl bg-ink-850/80 p-3 text-left ring-1 ring-inset backdrop-blur transition duration-300 hover:-translate-y-2 hover:shadow-[0_30px_60px_-24px_rgb(0_0_0/0.9)] sm:flex-col sm:items-stretch sm:rounded-b-none sm:p-4 ${m.ring} ${e.rank === 1 ? 'foil shadow-[0_0_60px_-18px_rgb(252_211_77/0.7)]' : ''}`}
       >
         <HoloLayers variant={metal} metal seed={`${e.g.id}-${metal}`} />
         <span className="relative block w-20 shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10 sm:w-full">
@@ -51,12 +56,12 @@ function PodiumCard({ e, place, onOpen }) {
           <span className="block truncate text-[13px] text-slate-400">{metaOf(e.g)}</span>
         </span>
         <span className="relative flex shrink-0 flex-col items-end sm:flex-row sm:items-baseline sm:justify-between">
-          <span className="font-display text-3xl font-extrabold tabular-nums text-white sm:text-4xl">{fmtScore(e.s)}</span>
+          <span className="font-mono text-3xl font-bold text-white sm:text-4xl">{fmtScore(e.s)}</span>
           <span className="text-[13px] text-slate-400 sm:text-sm">{scoreLabel(e.s)}</span>
         </span>
       </button>
       <div
-        className={`hidden place-items-center rounded-b-2xl bg-gradient-to-b font-display text-5xl font-extrabold sm:grid ${m.pedestal} ${PEDESTAL[place]}`}
+        className={`pedestal-block hidden place-items-center rounded-b-2xl font-display text-5xl font-extrabold sm:grid ${m.pedestal} ${PEDESTAL[place]}`}
         aria-hidden="true"
       >
         {e.rank}
@@ -103,7 +108,7 @@ export default function TopList({ games, editMode, onOpen }) {
       </p>
 
       <div className="mt-7 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
-        <SelectBox id="top-platform" label="Platform" icon={Monitor} value={platform} onChange={setPlatform} className="sm:w-52">
+        <SelectBox id="top-platform" label="Platform" icon={Monitor} value={platform} onChange={(v) => withTransition(() => setPlatform(v))} className="sm:w-52">
           <option value="all">Platform</option>
           {platforms.map((p) => (
             <option key={p} value={p}>
@@ -111,7 +116,7 @@ export default function TopList({ games, editMode, onOpen }) {
             </option>
           ))}
         </SelectBox>
-        <SelectBox id="top-year" label="Year completed" icon={CalendarDays} value={year} onChange={setYear} className="sm:w-44">
+        <SelectBox id="top-year" label="Year completed" icon={CalendarDays} value={year} onChange={(v) => withTransition(() => setYear(v))} className="sm:w-44">
           <option value="all">Year</option>
           {years.map((y) => (
             <option key={y} value={y}>
@@ -122,7 +127,7 @@ export default function TopList({ games, editMode, onOpen }) {
         <button
           type="button"
           aria-pressed={platOnly}
-          onClick={() => setPlatOnly((v) => !v)}
+          onClick={() => withTransition(() => setPlatOnly((v) => !v))}
           className={`col-span-2 flex h-11 items-center justify-center gap-2 rounded-xl px-3.5 text-[15px] font-semibold ring-1 ring-inset transition sm:col-span-1 ${
             platOnly ? 'bg-cyan-400 text-ink-950 ring-cyan-400' : 'bg-ink-950/70 text-slate-300 ring-white/10 hover:text-white hover:ring-white/20'
           }`}
@@ -147,7 +152,8 @@ export default function TopList({ games, editMode, onOpen }) {
         </div>
       ) : (
         <>
-          <div className="mt-10 grid gap-3 sm:grid-cols-3 sm:items-end sm:gap-5">
+          <div className="stage relative mt-10 grid gap-3 sm:grid-cols-3 sm:items-end sm:gap-5 sm:pt-16">
+            <span className="stage-light" aria-hidden="true" />
             {podium.map((e, i) => (
               <PodiumCard key={e.g.id} e={e} place={i} onOpen={onOpen} />
             ))}
@@ -156,14 +162,14 @@ export default function TopList({ games, editMode, onOpen }) {
           {rest.length > 0 && (
             <ol className="mt-8 space-y-2" aria-label="Rest of the list">
               {rest.map((e) => (
-                <li key={e.g.id}>
+                <li key={e.g.id} style={{ viewTransitionName: vtName(e.g.id) }}>
                   <button
                     type="button"
                     onClick={() => onOpen(e.g.id)}
-                    className="group flex w-full items-center gap-3 rounded-2xl bg-white/[0.03] px-3 py-2.5 text-left ring-1 ring-inset ring-white/[0.06] transition hover:bg-white/[0.05] hover:ring-cyan-400/40 sm:gap-4"
+                    className="glass spot group flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition hover:-translate-y-0.5 sm:gap-4"
                   >
                     <span className="flex w-10 shrink-0 flex-col items-center sm:w-12">
-                      <span className="font-display text-2xl font-bold tabular-nums text-slate-300">{e.rank}</span>
+                      <span className="font-mono text-2xl font-bold text-slate-300">{e.rank}</span>
                       {e.tied && <span className="text-[13px] leading-none text-slate-500">tied</span>}
                     </span>
                     <HoloThumb game={e.g} className="w-14 rounded-lg ring-1 ring-white/10" />
@@ -174,7 +180,7 @@ export default function TopList({ games, editMode, onOpen }) {
                       <span className="block truncate text-[13px] text-slate-400">{metaOf(e.g)}</span>
                     </span>
                     {e.g.platinum && <PlatinumIcon className="h-9" alt="Platinum" />}
-                    <span className="w-14 shrink-0 text-right font-display text-2xl font-bold tabular-nums text-white">{fmtScore(e.s)}</span>
+                    <span className="w-14 shrink-0 text-right font-mono text-2xl font-bold text-white">{fmtScore(e.s)}</span>
                   </button>
                 </li>
               ))}
