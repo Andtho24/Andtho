@@ -156,37 +156,48 @@ export default function NowPlaying({
                   {game.statusNote}
                 </p>
               )}
-              <div className="mt-5 grid max-w-xl grid-cols-[auto_minmax(0,1fr)] gap-3">
-                <div className="glass rounded-2xl px-4 py-3">
-                  <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                    <Clock size={13} /> Played
-                  </p>
-                  <p className="mt-1 font-mono text-[26px] font-bold leading-none text-white">
-                    <CountUp value={game.hours || 0} decimals={Number.isInteger(game.hours || 0) ? 0 : 1} />
-                    <span className="ml-1 text-[15px] text-slate-500">h</span>
-                  </p>
-                </div>
-                {trophy ? (
-                  <div className="glass min-w-0 rounded-2xl px-4 py-3">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                        <Trophy size={13} /> Trophies
-                      </p>
+              {/* Ett panel: tallene side om side, trofélinja under i full bredde. */}
+              <div className={`glass mt-5 rounded-2xl px-5 py-4 ${trophy ? 'max-w-xl' : 'w-fit'}`}>
+                <div className="flex items-end gap-5 sm:gap-7">
+                  <div>
+                    <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                      <Clock size={13} /> Played
+                    </p>
+                    <p className="mt-2 font-mono text-[28px] font-bold leading-none text-white">
+                      <CountUp value={game.hours || 0} decimals={Number.isInteger(game.hours || 0) ? 0 : 1} />
+                      <span className="ml-1 text-[15px] text-slate-400">h</span>
+                    </p>
+                  </div>
+                  {trophy && (
+                    <>
+                      <span className="w-px self-stretch bg-white/10" aria-hidden="true" />
+                      <div className="min-w-0 flex-1">
+                        <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                          <Trophy size={13} /> Trophies
+                        </p>
+                        <p className="mt-2 font-mono text-[28px] font-bold leading-none text-white">
+                          {trophy.total ? (
+                            <>
+                              <CountUp value={trophy.earned} />
+                              <span className="text-[15px] text-slate-400"> / {trophy.total}</span>
+                            </>
+                          ) : (
+                            <>
+                              <CountUp value={trophy.pct} />
+                              <span className="text-[15px] text-slate-400">%</span>
+                            </>
+                          )}
+                        </p>
+                      </div>
                       {trophy.total ? (
-                        <p className="font-mono text-[13px] font-bold text-cyan-300">
+                        <p className="font-mono text-[17px] font-bold leading-none text-cyan-300">
                           <CountUp value={trophy.pct} />%
                         </p>
                       ) : null}
-                    </div>
-                    <p className="mt-1 font-mono text-[26px] font-bold leading-none text-white">
-                      <CountUp value={trophy.earned} />
-                      {trophy.total ? <span className="text-[15px] text-slate-400"> / {trophy.total}</span> : null}
-                    </p>
-                    {trophy.total ? <LiquidBar pct={trophy.pct} className="mt-2.5" label="Trophy progress" /> : null}
-                  </div>
-                ) : (
-                  <div />
-                )}
+                    </>
+                  )}
+                </div>
+                {trophy && <LiquidBar pct={trophy.pct} className="mt-4" label="Trophy progress" />}
               </div>
 
               <div className="mt-6 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
