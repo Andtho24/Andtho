@@ -4,7 +4,7 @@ import Cover, { coverVars, useCoverColor } from './Cover';
 import { LiveDot, Modal } from './ui';
 import { LiquidBar } from './fx';
 import { TrophyRow } from './RecentTrophies';
-import { CRITERIA, STATUS, genreLabel, verdictOf } from '../lib/constants';
+import { CRITERIA, STATUS, genreLabel } from '../lib/constants';
 import { fmtHours, fmtMonth, fmtScore, scoreLabel, totalScore, trophyInfo, trophyLong } from '../lib/format';
 
 function ScoreRing({ value, color = '#22d3ee' }) {
@@ -48,7 +48,6 @@ function Fact({ icon: Icon, label, value }) {
 export default function GameDetail({ game, trophies = [], editMode, isUpNext, onClose, onEdit, onDelete, onFinish, onPlayNow, onQueue }) {
   const total = game.status === 'completed' ? totalScore(game.ratings) : null;
   const trophy = trophyInfo(game);
-  const verdict = verdictOf(game);
   const { rgb, ready } = useCoverColor(game.cover, game.title);
 
   return (
@@ -85,7 +84,7 @@ export default function GameDetail({ game, trophies = [], editMode, isUpNext, on
           <p className="flex items-center gap-2 text-sm font-semibold text-cyan-300">
             {game.status === 'playing' && <LiveDot small />}
             {STATUS[game.status].label}
-            {(game.status === 'playing' || game.status === 'ongoing') && game.statusNote ? ` · ${game.statusNote}` : ''}
+            {game.status === 'playing' && game.statusNote ? ` · ${game.statusNote}` : ''}
           </p>
           <h2 id="detail-title" className="mt-2 pr-12 font-display text-3xl font-extrabold leading-[1.08] tracking-[-0.02em] text-white sm:text-[2.4rem]">
             {game.title}
@@ -101,7 +100,7 @@ export default function GameDetail({ game, trophies = [], editMode, isUpNext, on
             {game.status === 'planned' && (
               <Fact icon={CalendarClock} label="Planned start" value={fmtMonth(game.plannedFor) || 'Not set'} />
             )}
-            {['completed', 'playing', 'ongoing'].includes(game.status) && game.hours > 0 && (
+            {(game.status === 'completed' || game.status === 'playing') && game.hours > 0 && (
               <Fact icon={Clock} label="Hours played" value={fmtHours(game.hours)} />
             )}
             {trophy?.total && !game.platinum ? <Fact icon={Trophy} label="Trophies" value={trophyLong(trophy)} /> : null}
@@ -114,14 +113,6 @@ export default function GameDetail({ game, trophies = [], editMode, isUpNext, on
                 <span className="font-mono font-bold text-white">{trophy.pct}%</span>
               </div>
               <LiquidBar pct={trophy.pct} className="mt-2" label="Trophy progress" />
-            </div>
-          )}
-
-          {verdict && (
-            <div className="glass mt-6 p-4 sm:p-5">
-              <p className="text-sm text-slate-400">Verdict</p>
-              <p className={`mt-0.5 font-display text-2xl font-extrabold ${verdict.tone.split(' ')[0]}`}>{verdict.label}</p>
-              <p className="mt-1 text-[13px] text-slate-400">An endless game, so it isn’t scored or ranked against story games.</p>
             </div>
           )}
 
@@ -173,7 +164,7 @@ export default function GameDetail({ game, trophies = [], editMode, isUpNext, on
             </div>
           )}
 
-          {editMode && game.status !== 'completed' && game.status !== 'ongoing' && (
+          {editMode && game.status !== 'completed' && (
             <div className="glass admin-fade mt-8 p-3.5">
               <p className="text-sm text-slate-400">Front page</p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -203,12 +194,12 @@ export default function GameDetail({ game, trophies = [], editMode, isUpNext, on
 
           {editMode && (
           <div className="admin-fade mt-6 flex flex-wrap gap-3">
-            {game.status !== 'completed' && game.status !== 'ongoing' && (
+            {game.status !== 'completed' && (
               <button type="button" onClick={onFinish} className="btn-primary">
                 <Flag size={16} /> Mark as completed
               </button>
             )}
-            <button type="button" onClick={onEdit} className={['completed', 'ongoing'].includes(game.status) ? 'btn-primary' : 'btn-ghost'}>
+            <button type="button" onClick={onEdit} className={game.status !== 'completed' ? 'btn-ghost' : 'btn-primary'}>
               <Pencil size={16} /> Edit
             </button>
             <button type="button" onClick={onDelete} className="btn-ghost text-rose-200 hover:text-rose-100">

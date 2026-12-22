@@ -111,7 +111,7 @@ export const isImagePath = (s) => /^(\.\/)?[\w\-./ %]+\.(png|jpe?g|webp|gif|avif
 
 /** Neste i køen: spillet som er valgt, ellers det første planlagte. */
 export function pickUpNext(games) {
-  const chosen = games.find((g) => g.upNext && !['playing', 'completed', 'ongoing'].includes(g.status));
+  const chosen = games.find((g) => g.upNext && g.status !== 'playing' && g.status !== 'completed');
   if (chosen) return chosen;
   return (
     games

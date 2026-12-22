@@ -1,5 +1,5 @@
 /*
- * Siste trofeer fra PSN-synken (tabellen psn_trophies, se supabase/trophies-and-endless.sql).
+ * Siste trofeer fra PSN-synken (tabellen psn_trophies, se supabase/trophies.sql).
  * Finnes ikke tabellen ennå, er lista tom og seksjonen vises ikke.
  */
 const TYPES = ['bronze', 'silver', 'gold', 'platinum'];

@@ -1,12 +1,7 @@
 -- Run once in Supabase (SQL Editor) BEFORE the redesign goes live. Safe to run again.
 -- Deletes nothing and changes no existing games.
 
--- 1) Allow the new status "ongoing" (Endless games)
-alter table public.games drop constraint if exists games_status_check;
-alter table public.games add constraint games_status_check
-  check (status in ('playing', 'completed', 'ongoing', 'planned', 'backlog'));
-
--- 2) Single trophies from the PSN sync, for "Recent trophies"
+-- Single trophies from the PSN sync, for "Recent trophies"
 create table if not exists public.psn_trophies (
   id         text primary key,            -- PSN title id + trophy id
   game_id    text not null references public.games (id) on delete cascade,

@@ -8,11 +8,10 @@ export const CHANNEL = {
   twitchLabel: 'twitch.tv/andtho',
 };
 
-export const STATUS_ORDER = ['playing', 'completed', 'ongoing', 'planned', 'backlog'];
+export const STATUS_ORDER = ['playing', 'completed', 'planned', 'backlog'];
 export const STATUS = {
   playing: { label: 'Now playing' },
   completed: { label: 'Completed' },
-  ongoing: { label: 'Endless' },
   planned: { label: 'Upcoming' },
   backlog: { label: 'Wishlist' },
 };
@@ -53,10 +52,6 @@ export const GENRES = [
   'Interactive Drama',
   'Puzzle',
   'Strategy',
-  'Sports',
-  'Racing',
-  'Shooter',
-  'Multiplayer',
 ];
 
 /* Spillene deles med Thorsno, så eldre norske sjangernavn vises på engelsk. */
@@ -80,21 +75,6 @@ export const CRITERIA = [
   { key: 'audio', label: 'Sound & Music', icon: Music },
   { key: 'immersion', label: 'Immersion & Overall Impression', icon: Sparkles },
 ];
-
-/*
- * Endeløse spill (NHL, FC, Fortnite …) blir aldri «ferdige», så de får ingen karakter i de fem
- * kategoriene og er ikke med på topplista. I stedet får de én enkel dom, lagret i ratings.verdict.
- */
-export const VERDICTS = [
-  { id: 'hooked', label: "Can't stop playing", tone: 'text-emerald-300 ring-emerald-300/40' },
-  { id: 'good', label: 'Always a good time', tone: 'text-cyan-200 ring-cyan-300/40' },
-  { id: 'friends', label: 'Best with friends', tone: 'text-violet-200 ring-violet-300/40' },
-  { id: 'skip', label: 'Not worth the grind', tone: 'text-rose-200 ring-rose-300/40' },
-];
-export const verdictOf = (g) => (g.status === 'ongoing' && VERDICTS.find((v) => v.id === g.ratings?.verdict)) || null;
-/** Titler som nesten alltid er endeløse – brukes bare til et forslag i skjemaet. */
-export const looksEndless = (title) =>
-  /^(ea sports )?(nhl|fc|fifa|madden|nba 2k|nba|mlb|f1|wwe 2k|pga tour)\b.*\d|fortnite|rocket league|call of duty|warzone|overwatch|apex legends|valorant|counter-?strike|minecraft|helldivers|destiny 2/i.test(String(title || '').trim());
 
 export const SORTS = [
   { id: 'recent', label: 'Newest first' },

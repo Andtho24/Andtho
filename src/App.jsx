@@ -14,7 +14,6 @@ import PoolPicker from './components/PoolPicker';
 import Footer from './components/Footer';
 import StatsDashboard from './components/StatsDashboard';
 import RecentTrophies from './components/RecentTrophies';
-import EndlessGames from './components/EndlessGames';
 import HomePreview from './components/HomePreview';
 import CompletionShow from './components/CompletionShow';
 import TopList from './components/TopList';
@@ -72,7 +71,7 @@ import {
 } from './lib/supabase';
 
 const DEFAULT_UI = { tab: 'all', sort: 'recent', platform: 'all', genre: 'all', platinumOnly: false };
-const TAB_IDS = ['all', 'playing', 'completed', 'ongoing', 'planned', 'backlog'];
+const TAB_IDS = ['all', 'playing', 'completed', 'planned', 'backlog'];
 const readView = () => {
   const h = window.location.hash;
   if (h === '#games') return 'games';
@@ -711,7 +710,6 @@ export default function App() {
             <RecentTrophies trophies={trophies} games={games} onOpen={setDetailId} />
             <WrappedBanner games={games} onOpen={() => go('wrapped')} />
             <StatsDashboard stats={stats} />
-            <EndlessGames games={games} onOpen={setDetailId} onAll={() => go('games', { tab: 'ongoing' })} />
             <HomePreview games={games} onOpen={setDetailId} onGo={(patch) => go('games', patch)} />
           </>
         ) : view === 'top' ? (

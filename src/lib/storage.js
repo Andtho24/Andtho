@@ -1,4 +1,4 @@
-import { CRITERIA, STATUS_ORDER, VERDICTS } from './constants';
+import { CRITERIA, STATUS_ORDER } from './constants';
 import { uid } from './format';
 
 /*
@@ -28,7 +28,6 @@ export function normalizeGame(g) {
   if (!title) return null;
   const ratings = {};
   for (const c of CRITERIA) ratings[c.key] = half(g.ratings?.[c.key]) ?? 7.5;
-  if (VERDICTS.some((v) => v.id === g.ratings?.verdict)) ratings.verdict = g.ratings.verdict;
   const year = clamp(g.releaseYear, 1970, 2100);
   const tTotal = clamp(g.trophiesTotal, 0, 9999);
   const tEarnedRaw = clamp(g.trophiesEarned, 0, 9999);
@@ -46,7 +45,7 @@ export function normalizeGame(g) {
     plannedFor: ym(g.plannedFor),
     hours: Math.round((clamp(g.hours, 0, 99999) ?? 0) * 10) / 10,
     platinum: !!g.platinum,
-    upNext: !!g.upNext && !['playing', 'completed', 'ongoing'].includes(g.status),
+    upNext: !!g.upNext && g.status !== 'playing' && g.status !== 'completed',
     trophiesEarned,
     trophiesTotal,
     progress: trophiesTotal
