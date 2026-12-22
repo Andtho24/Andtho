@@ -156,48 +156,36 @@ export default function NowPlaying({
                   {game.statusNote}
                 </p>
               )}
-              {/* Ett panel: tallene side om side, trofélinja under i full bredde. */}
-              <div className={`glass mt-5 rounded-2xl px-5 py-4 ${trophy ? 'max-w-xl' : 'w-fit'}`}>
-                <div className="flex items-end gap-5 sm:gap-7">
-                  <div>
+              {/* To bokser med lik oppbygning (etikett + én linje), så de blir like høye uten tomrom. */}
+              <div className={`mt-5 grid max-w-xl gap-3 ${trophy ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-[auto] justify-start'}`}>
+                <div className="glass rounded-2xl px-4 py-3.5">
+                  <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                    <Clock size={13} /> Played
+                  </p>
+                  <p className="mt-2 font-mono text-[28px] font-bold leading-none text-white">
+                    <CountUp value={game.hours || 0} decimals={Number.isInteger(game.hours || 0) ? 0 : 1} />
+                    <span className="ml-1 text-[15px] text-slate-400">h</span>
+                  </p>
+                </div>
+                {trophy && (
+                  <div className="glass min-w-0 rounded-2xl px-4 py-3.5">
                     <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                      <Clock size={13} /> Played
+                      <Trophy size={13} /> Trophies
                     </p>
-                    <p className="mt-2 font-mono text-[28px] font-bold leading-none text-white">
-                      <CountUp value={game.hours || 0} decimals={Number.isInteger(game.hours || 0) ? 0 : 1} />
-                      <span className="ml-1 text-[15px] text-slate-400">h</span>
-                    </p>
-                  </div>
-                  {trophy && (
-                    <>
-                      <span className="w-px self-stretch bg-white/10" aria-hidden="true" />
-                      <div className="min-w-0 flex-1">
-                        <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                          <Trophy size={13} /> Trophies
-                        </p>
-                        <p className="mt-2 font-mono text-[28px] font-bold leading-none text-white">
-                          {trophy.total ? (
-                            <>
-                              <CountUp value={trophy.earned} />
-                              <span className="text-[15px] text-slate-400"> / {trophy.total}</span>
-                            </>
-                          ) : (
-                            <>
-                              <CountUp value={trophy.pct} />
-                              <span className="text-[15px] text-slate-400">%</span>
-                            </>
-                          )}
-                        </p>
-                      </div>
+                    <div className="mt-2 flex items-center gap-3 sm:gap-4">
                       {trophy.total ? (
-                        <p className="font-mono text-[17px] font-bold leading-none text-cyan-300">
-                          <CountUp value={trophy.pct} />%
+                        <p className="shrink-0 whitespace-nowrap font-mono text-[28px] font-bold leading-none text-white">
+                          <CountUp value={trophy.earned} />
+                          <span className="text-[15px] text-slate-400">/{trophy.total}</span>
                         </p>
                       ) : null}
-                    </>
-                  )}
-                </div>
-                {trophy && <LiquidBar pct={trophy.pct} className="mt-4" label="Trophy progress" />}
+                      <LiquidBar pct={trophy.pct} className="min-w-0 flex-1" label="Trophy progress" />
+                      <p className="shrink-0 font-mono text-[15px] font-bold leading-none text-cyan-300">
+                        <CountUp value={trophy.pct} />%
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="mt-6 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
