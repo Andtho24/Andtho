@@ -10,7 +10,7 @@ const METAL = {
   platinum: { label: 'Platinum', icon: '', bg: 'bg-sky-300/10 ring-sky-200/40' },
 };
 
-/** Ett trofé. Skjulte trofeer (ofte historien) viser navnet først når noen ber om det. */
+/** Ett trofé. Skjulte trofeer (ofte historien) viser navnet, men beskrivelsen først når noen ber om det. */
 export function TrophyRow({ t, gameTitle, onOpen }) {
   const [shown, setShown] = useState(!t.hidden);
   const m = METAL[t.type];
@@ -20,14 +20,15 @@ export function TrophyRow({ t, gameTitle, onOpen }) {
         {t.type === 'platinum' ? <PlatinumIcon className="h-9" alt="Platinum" /> : <Trophy size={22} className={m.icon} aria-label={m.label} />}
       </span>
       <div className="min-w-0 flex-1">
-        {shown ? (
-          <p className="font-semibold leading-snug text-white">{t.name}</p>
-        ) : (
-          <button type="button" onClick={() => setShown(true)} className="-my-1.5 inline-flex items-center gap-1.5 py-1.5 text-left font-semibold leading-snug text-slate-300 hover:text-white">
-            <Eye size={15} className="shrink-0 text-slate-400" /> Hidden trophy, show it
-          </button>
-        )}
-        {shown && t.detail && <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-slate-400">{t.detail}</p>}
+        <p className="font-semibold leading-snug text-white">{t.name}</p>
+        {t.detail &&
+          (shown ? (
+            <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-slate-400">{t.detail}</p>
+          ) : (
+            <button type="button" onClick={() => setShown(true)} aria-label={`Show how to get ${t.name} (may contain spoilers)`} className="-mb-1 inline-flex items-center gap-1.5 py-1 text-left text-[13px] leading-snug text-slate-400 hover:text-white">
+              <Eye size={14} className="shrink-0" /> Possible spoiler, show
+            </button>
+          ))}
         <p className="mt-0.5 text-[13px] text-slate-400">
           {gameTitle && (
             <button type="button" onClick={onOpen} className="py-0.5 font-medium text-cyan-300 hover:text-cyan-200 hover:underline">
