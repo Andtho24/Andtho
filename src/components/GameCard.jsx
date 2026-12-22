@@ -98,7 +98,7 @@ export default function GameCard({ game, upNextId, onOpen }) {
         </span>
       </span>
       <span className="mt-3 block px-0.5">
-        <span className="block truncate font-display font-bold text-white transition-colors group-hover:text-cyan-300">
+        <span className="line-clamp-2 font-display font-bold leading-snug text-white transition-colors group-hover:text-cyan-300">
           {game.title}
         </span>
         <span className="block truncate text-sm text-slate-400">

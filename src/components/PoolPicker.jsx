@@ -70,7 +70,7 @@ function Roulette({ entries, onPick }) {
             </span>
           ))}
         </div>
-        <span className="pointer-events-none absolute inset-y-2 left-1/2 w-[2px] -translate-x-1/2 rounded bg-cyan-300 shadow-[0_0_14px_rgb(56_189_248)]" aria-hidden="true" />
+        <span className={`pointer-events-none absolute inset-y-2 left-1/2 w-[2px] -translate-x-1/2 rounded bg-cyan-300 shadow-[0_0_14px_rgb(56_189_248)] transition-opacity duration-300 ${phase === 'done' ? 'opacity-0' : ''}`} aria-hidden="true" />
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3" aria-live="polite">
         {phase === 'done' && reel ? (

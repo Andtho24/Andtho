@@ -58,12 +58,12 @@ export default function GameDetail({ game, editMode, isUpNext, onClose, onEdit, 
           }`}
           aria-hidden="true"
         />
-        <div className="relative h-64 overflow-hidden sm:h-72" aria-hidden="true">
+        <div className="absolute inset-x-0 top-0 h-64 overflow-hidden [mask-image:linear-gradient(#000_55%,transparent)] sm:h-72" aria-hidden="true">
           <Cover cover={game.cover} title={game.title} className="absolute inset-0 h-full w-full scale-125 opacity-60 blur-2xl saturate-150" />
           <span className="absolute inset-0 bg-gradient-to-b from-black/10 via-[#0d121a]/40 to-[#0d121a]" />
           <span className="absolute inset-0 bg-[radial-gradient(60%_80%_at_30%_30%,rgb(var(--cover)/0.35),transparent_70%)]" />
         </div>
-        <div className="relative -mt-44 flex items-end gap-5 px-5 sm:-mt-48 sm:px-7">
+        <div className="relative flex items-end gap-5 px-5 pt-16 sm:px-7 sm:pt-20">
           <div className="relative w-36 shrink-0 sm:w-44">
             <span className={`cover-glow ${ready ? 'opacity-70' : 'opacity-0'}`} aria-hidden="true" />
             <Cover cover={game.cover} title={game.title} alt={`Cover for ${game.title}`} eager className="cover-ring relative rounded-2xl" />
@@ -79,7 +79,7 @@ export default function GameDetail({ game, editMode, isUpNext, onClose, onEdit, 
           )}
         </div>
 
-        <div className="p-5 sm:p-7">
+        <div className="relative p-5 sm:p-7">
           <p className="flex items-center gap-2 text-sm font-semibold text-cyan-300">
             {game.status === 'playing' && <LiveDot small />}
             {STATUS[game.status].label}

@@ -44,7 +44,7 @@ function Row({ game, onOpen }) {
 
 function Panel({ icon: Icon, title, games, empty, linkLabel, onLink, onOpen }) {
   return (
-    <div className="flex flex-col rounded-2xl bg-ink-850 p-3 ring-1 ring-inset ring-white/[0.07] sm:p-4">
+    <div className="glass flex flex-col p-3 sm:p-4">
       <div className="flex items-center justify-between gap-3 px-2 pb-2 pt-1">
         <h3 className="flex min-w-0 items-center gap-2 font-display text-lg font-semibold text-white">
           <Icon size={18} className="shrink-0 text-cyan-300" />
@@ -105,7 +105,7 @@ export default function HomePreview({ games, onOpen, onGo }) {
         />
       </div>
       <div className="mt-8 flex justify-center">
-        <button type="button" onClick={() => onGo({ tab: 'all' })} className="btn-primary h-12 px-6 text-base">
+        <button type="button" onClick={() => onGo({ tab: 'all' })} className="btn-primary h-12 rounded-full px-6 text-base">
           See all games <ArrowRight size={18} />
         </button>
       </div>

@@ -71,12 +71,12 @@ function UpNextInner({ game, editMode, onOpen, onStart }) {
     <div
       style={coverVars(rgb)}
       {...light}
-      className="glass spot mt-8 flex items-center gap-4 rounded-[1.4rem] p-3 sm:gap-5 sm:p-4"
+      className="glass spot mt-8 flex flex-wrap items-center gap-4 sm:flex-nowrap rounded-[1.4rem] p-3 sm:gap-5 sm:p-4"
     >
       <button
         type="button"
         onClick={() => onOpen(game.id)}
-        className="group flex min-w-0 flex-1 items-center gap-4 text-left sm:gap-5"
+        className="group flex min-w-0 flex-[1_1_100%] items-center gap-4 text-left sm:flex-1 sm:gap-5"
         aria-label={`Next up: ${game.title}. Show details`}
       >
         <span className="relative w-20 shrink-0 sm:w-24">
@@ -87,10 +87,10 @@ function UpNextInner({ game, editMode, onOpen, onStart }) {
           <span className="flex items-center gap-2 text-sm font-semibold text-cyan-300">
             <ListPlus size={16} /> Next up
           </span>
-          <span className="mt-1 block truncate font-display text-xl font-bold text-white transition-colors group-hover:text-cyan-200 sm:text-2xl">
+          <span className="mt-1 line-clamp-2 font-display text-xl leading-snug font-bold text-white transition-colors group-hover:text-cyan-200 sm:text-2xl">
             {game.title}
           </span>
-          <span className="mt-0.5 block truncate text-[13px] text-slate-400">
+          <span className="mt-0.5 block text-[13px] text-slate-400">
             {meta}
             {game.plannedFor ? ` · planned for ${fmtMonth(game.plannedFor)}` : ''}
           </span>
@@ -98,7 +98,7 @@ function UpNextInner({ game, editMode, onOpen, onStart }) {
         {!editMode && <ChevronRight size={20} className="shrink-0 text-slate-500 transition group-hover:text-cyan-300" />}
       </button>
       {editMode && (
-        <button type="button" onClick={() => onStart(game.id)} className="btn-ghost admin-fade relative z-[3] hidden shrink-0 rounded-full px-4 sm:inline-flex">
+        <button type="button" onClick={() => onStart(game.id)} className="btn-ghost admin-fade relative z-[3] w-full rounded-full px-4 sm:w-auto">
           <Play size={16} /> Start as Now playing
         </button>
       )}
@@ -172,31 +172,33 @@ export default function NowPlaying({
                       <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-slate-400">
                         <Trophy size={13} /> Trophies
                       </p>
-                      <p className="font-mono text-[13px] font-bold text-cyan-300">
-                        <CountUp value={trophy.pct} />%
-                      </p>
+                      {trophy.total ? (
+                        <p className="font-mono text-[13px] font-bold text-cyan-300">
+                          <CountUp value={trophy.pct} />%
+                        </p>
+                      ) : null}
                     </div>
                     <p className="mt-1 font-mono text-[26px] font-bold leading-none text-white">
                       <CountUp value={trophy.earned} />
-                      <span className="text-[15px] text-slate-500"> / {trophy.total}</span>
+                      {trophy.total ? <span className="text-[15px] text-slate-400"> / {trophy.total}</span> : null}
                     </p>
-                    <LiquidBar pct={trophy.pct} className="mt-2.5" label="Trophy progress" />
+                    {trophy.total ? <LiquidBar pct={trophy.pct} className="mt-2.5" label="Trophy progress" /> : null}
                   </div>
                 ) : (
                   <div />
                 )}
               </div>
 
-              <div className="mt-6 flex flex-wrap gap-3">
-                <a href={CHANNEL.twitch} target="_blank" rel="noopener noreferrer" className="btn rounded-full bg-[#9146ff] px-5 text-white shadow-[0_10px_30px_-10px_#9146ff] hover:bg-[#a970ff]">
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+                <a href={CHANNEL.twitch} target="_blank" rel="noopener noreferrer" className="col-span-2 btn rounded-full bg-[#9146ff] px-5 text-white shadow-[0_10px_30px_-10px_#9146ff] hover:bg-[#a970ff]">
                   <Twitch size={18} /> Watch on Twitch
                 </a>
                 {editMode && (
-                  <button type="button" onClick={() => onFinish(game.id)} className="btn-ghost admin-fade rounded-full px-5 text-cyan-200 ring-cyan-400/50 hover:bg-cyan-400/10">
+                  <button type="button" onClick={() => onFinish(game.id)} className="btn-ghost admin-fade col-span-2 rounded-full px-5 text-cyan-200 ring-cyan-400/50 hover:bg-cyan-400/10">
                     <Flag size={17} /> Mark as completed
                   </button>
                 )}
-                <button type="button" onClick={() => onOpen(game.id)} className="btn-ghost rounded-full px-5">
+                <button type="button" onClick={() => onOpen(game.id)} className={`btn-ghost rounded-full px-5 ${editMode ? '' : 'col-span-2'}`}>
                   <Info size={18} /> Details
                 </button>
                 {editMode && (

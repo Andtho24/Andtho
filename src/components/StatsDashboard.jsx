@@ -1,5 +1,5 @@
 import { CircleCheck, Clock, Monitor, Star, Tag } from 'lucide-react';
-import { fmtInt, fmtScore } from '../lib/format';
+import { fmtHours, fmtInt, fmtScore } from '../lib/format';
 import { genreLabel } from '../lib/constants';
 
 const genreSub = (g) =>
@@ -108,19 +108,35 @@ export default function StatsDashboard({ stats }) {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <BarPanel
-          icon={Monitor}
-          title="Most played platform"
-          lead={topPlat?.name}
-          leadSub={topPlat ? `${fmtInt(topPlat.hours)} hours across ${topPlat.count} games` : ''}
-          rows={stats.platforms.map((p) => ({
-            name: p.name,
-            value: p.hours,
-            display: `${fmtInt(p.hours)} h`,
-            tip: `${p.name}: ${fmtInt(p.hours)} hours, ${p.count} games`,
-          }))}
-          empty="No hours logged yet."
-        />
+        {/* Med bare én plattform sier plattformpanelet ingenting – vis hvor timene har gått i stedet. */}
+        {stats.platforms.length === 1 && stats.topGames.length > 1 ? (
+          <BarPanel
+            icon={Clock}
+            title="Most played game"
+            lead={stats.topGames[0].title}
+            leadSub={`${Math.round((stats.topGames[0].hours / stats.hours) * 100)}% of all hours on ${topPlat.name}`}
+            rows={stats.topGames.map((g) => ({
+              name: g.title,
+              value: g.hours,
+              display: fmtHours(g.hours, true),
+              tip: `${g.title}: ${fmtHours(g.hours, true)}`,
+            }))}
+          />
+        ) : (
+          <BarPanel
+            icon={Monitor}
+            title="Most played platform"
+            lead={topPlat?.name}
+            leadSub={topPlat ? `${fmtInt(topPlat.hours)} hours across ${topPlat.count} games` : ''}
+            rows={stats.platforms.map((p) => ({
+              name: p.name,
+              value: p.hours,
+              display: `${fmtInt(p.hours)} h`,
+              tip: `${p.name}: ${fmtInt(p.hours)} hours, ${p.count} games`,
+            }))}
+            empty="No hours logged yet."
+          />
+        )}
         <BarPanel
           icon={Tag}
           title="Favourite genre"
@@ -129,7 +145,7 @@ export default function StatsDashboard({ stats }) {
           rows={stats.genres.map((g) => ({
             name: genreLabel(g.name),
             value: g.count,
-            display: g.avg != null ? `${g.count} · ${fmtScore(g.avg)}` : `${g.count} · ${fmtInt(g.hours)} h`,
+            display: `${g.count} ${g.count === 1 ? 'game' : 'games'} · ${fmtInt(g.hours)} h`,
             tip: `${genreLabel(g.name)}: ${genreSub(g)}`,
           }))}
           empty="No played games with a genre yet."

@@ -97,7 +97,7 @@ export default function GameLibrary({ games, upNextId, ui, setUi, editMode, onOp
         </div>
       )}
 
-      <div role="tablist" aria-label="Status" className="no-scrollbar glass -mx-4 mt-7 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full p-1.5 sm:mx-0">
+      <div role="tablist" aria-label="Status" className="no-scrollbar glass mt-7 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full p-1.5">
         {TABS.map(({ id, label, icon: Icon }) => {
           const active = ui.tab === id;
           return (
@@ -106,7 +106,10 @@ export default function GameLibrary({ games, upNextId, ui, setUi, editMode, onOp
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => set({ tab: id })}
+              onClick={(e) => {
+                e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest' });
+                set({ tab: id });
+              }}
               style={active ? { viewTransitionName: 'lib-tab' } : undefined}
               className={`relative flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[15px] font-semibold transition-colors ${
                 active
@@ -185,7 +188,7 @@ export default function GameLibrary({ games, upNextId, ui, setUi, editMode, onOp
       </div>
 
       {list.length > 0 ? (
-        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="mt-8 grid grid-cols-2 items-start gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-5">
           {list.map((g) => (
             <GameCard key={g.id} game={g} upNextId={upNextId} onOpen={onOpen} />
           ))}

@@ -48,6 +48,11 @@ export function computeStats(games) {
     best: best ? { title: best.g.title, score: best.s, id: best.g.id } : null,
     platforms,
     genres,
+    topGames: played
+      .filter((g) => Number(g.hours) > 0)
+      .sort((a, b) => b.hours - a.hours)
+      .slice(0, 5)
+      .map((g) => ({ id: g.id, title: g.title, hours: Number(g.hours) })),
   };
 }
 

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CalendarDays, Crown, ListOrdered, Monitor } from 'lucide-react';
+import { CalendarDays, Crown, ListOrdered, Monitor, Trophy } from 'lucide-react';
 import { withTransition } from './fx';
 import Cover from './Cover';
 import { PlatinumIcon } from './Platinum';
@@ -40,7 +40,7 @@ function PodiumCard({ e, place, onOpen }) {
         type="button"
         onClick={() => onOpen(e.g.id)}
         {...light}
-        className={`holo spot group relative flex w-full items-center gap-4 overflow-hidden rounded-2xl bg-ink-850/80 p-3 text-left ring-1 ring-inset backdrop-blur transition duration-300 hover:-translate-y-2 hover:shadow-[0_30px_60px_-24px_rgb(0_0_0/0.9)] sm:flex-col sm:items-stretch sm:rounded-b-none sm:p-4 ${m.ring} ${e.rank === 1 ? 'foil shadow-[0_0_60px_-18px_rgb(252_211_77/0.7)]' : ''}`}
+        className={`holo spot group relative flex w-full items-center gap-4 overflow-hidden rounded-2xl bg-ink-850/80 p-3 text-left ring-1 ring-inset backdrop-blur transition duration-300 hover:-translate-y-2 hover:shadow-[0_30px_60px_-24px_rgb(0_0_0/0.9)] sm:flex-col sm:items-stretch sm:rounded-b-none sm:p-4 ${m.ring} ${e.rank === 1 ? 'shadow-[0_0_60px_-18px_rgb(252_211_77/0.7)]' : ''}`}
       >
         <HoloLayers variant={metal} metal seed={`${e.g.id}-${metal}`} />
         <span className="relative block w-20 shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10 sm:w-full">
@@ -50,7 +50,7 @@ function PodiumCard({ e, place, onOpen }) {
         </span>
         <span className="relative block min-w-0 flex-1">
           <span className={`block font-display text-sm font-semibold ${m.text}`}>{placeText(e)}</span>
-          <span className="block truncate font-display text-lg font-bold text-white transition-colors group-hover:text-cyan-200 sm:text-xl">
+          <span className="line-clamp-2 font-display text-[17px] font-bold leading-snug text-white transition-colors group-hover:text-cyan-200 sm:min-h-[3.5rem] sm:text-xl">
             {e.g.title}
           </span>
           <span className="block truncate text-[13px] text-slate-400">{metaOf(e.g)}</span>
@@ -65,6 +65,29 @@ function PodiumCard({ e, place, onOpen }) {
         aria-hidden="true"
       >
         {e.rank}
+      </div>
+    </div>
+  );
+}
+
+/* Ledig plass på pallen, så scenen er hel også med ett eller to spill. */
+function OpenSpot({ place }) {
+  const m = METAL[['gold', 'silver', 'bronze'][place]];
+  return (
+    <div className={`podium-col hidden flex-col sm:flex ${ORDER[place]}`}>
+      <div className="flex flex-col rounded-t-2xl border border-b-0 border-dashed border-white/15 bg-white/[0.02] p-4">
+        <span className="grid aspect-square w-full place-items-center rounded-xl bg-white/[0.025]">
+          <Trophy size={44} strokeWidth={1.4} className="text-slate-600" aria-hidden="true" />
+        </span>
+        <span className={`mt-4 font-display text-sm font-semibold ${m.text}`}>{ord(place + 1)} place</span>
+        <span className="min-h-[3.5rem] font-display text-xl font-bold leading-snug text-slate-300">Open spot</span>
+        <span className="text-[13px] text-slate-400">Waiting for the next completed game</span>
+      </div>
+      <div
+        className={`pedestal-block grid place-items-center rounded-b-2xl font-display text-5xl font-extrabold opacity-40 ${m.pedestal} ${PEDESTAL[place]}`}
+        aria-hidden="true"
+      >
+        {place + 1}
       </div>
     </div>
   );
@@ -157,6 +180,7 @@ export default function TopList({ games, editMode, onOpen }) {
             {podium.map((e, i) => (
               <PodiumCard key={e.g.id} e={e} place={i} onOpen={onOpen} />
             ))}
+            {!filtered && [0, 1, 2].slice(podium.length).map((i) => <OpenSpot key={i} place={i} />)}
           </div>
 
           {rest.length > 0 && (
