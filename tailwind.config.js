@@ -6,7 +6,7 @@ export default {
       colors: {
         ink: {
           950: '#07090d',
-          900: '#0b0f14',
+          900: '#0b0e14',
           850: '#0f141b',
           800: '#131a22',
           750: '#18202a',
@@ -16,7 +16,8 @@ export default {
       },
       fontFamily: {
         logo: ['"Russo One"', 'Sora', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['Sora', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Plus Jakarta Sans"', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
         sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
       },
       keyframes: {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CloudUpload, HardDriveUpload, LoaderCircle, TriangleAlert } from 'lucide-react';
 import Header, { VIEW_HASH } from './components/Header';
 import GameTheme from './components/GameTheme';
+import { withTransition } from './components/fx';
 import Wrapped, { WrappedBanner } from './components/Wrapped';
 import { wrappedAvailable } from './lib/wrapped';
 import NowPlaying from './components/NowPlaying';
@@ -12,6 +13,7 @@ import BackupModal from './components/BackupModal';
 import PoolPicker from './components/PoolPicker';
 import Footer from './components/Footer';
 import StatsDashboard from './components/StatsDashboard';
+import RecentTrophies from './components/RecentTrophies';
 import HomePreview from './components/HomePreview';
 import CompletionShow from './components/CompletionShow';
 import TopList from './components/TopList';
@@ -105,6 +107,7 @@ export default function App() {
   const [loadError, setLoadError] = useState('');
   const [games, setGames] = useState(() => EMBEDDED?.games ?? loadGames() ?? sampleList());
   const [pool, setPool] = useState(() => EMBEDDED?.pool ?? loadPool() ?? []);
+  const [trophies, setTrophies] = useState(() => EMBEDDED?.trophies ?? []);
   const [storageOk, setStorageOk] = useState(true);
   const [ui, setUi] = useState(initialUi);
   const [viewerPreview, setViewerPreview] = useState(false);
@@ -176,6 +179,7 @@ export default function App() {
       if (data) {
         setGames(data.games);
         setPool(data.pool);
+        setTrophies(data.trophies);
       } else {
         setGames([]);
         setPool([]);
@@ -197,6 +201,11 @@ export default function App() {
     };
 
     (async () => {
+      // Forhåndsvisning av redesignet: eksempeldataene i siden, alt kan prøves, ingenting lagres i Supabase.
+      if (import.meta.env.VITE_PREVIEW) {
+        setBackend({ mode: 'local', canEdit: true });
+        return;
+      }
       if (!CLAUDE_AT_START) {
         // Egen hosting? Sjekk Supabase og games.json først, så slipper seerne å vente.
         const cfg = await loadSupabaseConfig();
@@ -618,7 +627,7 @@ export default function App() {
         editMode={editMode}
         canEdit={backend.canEdit}
         viewerPreview={viewerPreview}
-        onTogglePreview={() => setViewerPreview((v) => !v)}
+        onTogglePreview={() => withTransition(() => setViewerPreview((v) => !v))}
         onAdd={openAdd}
       />
 
@@ -698,6 +707,7 @@ export default function App() {
               onShowPlanned={showPlanned}
               onRemoveSamples={removeSamples}
             />
+            <RecentTrophies trophies={trophies} games={games} onOpen={setDetailId} />
             <WrappedBanner games={games} onOpen={() => go('wrapped')} />
             <StatsDashboard stats={stats} />
             <HomePreview games={games} onOpen={setDetailId} onGo={(patch) => go('games', patch)} />
@@ -737,6 +747,7 @@ export default function App() {
       {detail && (
         <GameDetail
           game={detail}
+          trophies={trophies.filter((t) => t.gameId === detail.id)}
           editMode={editMode}
           isUpNext={upNext?.id === detail.id}
           onPlayNow={() => playNow(detail.id)}

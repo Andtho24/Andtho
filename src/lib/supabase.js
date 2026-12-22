@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { normalizeGame, normalizePoolItem, POOL_HIDDEN } from './storage';
+import { normalizeTrophies } from './trophies';
 import { uid } from './format';
 
 /*
@@ -85,11 +86,14 @@ export const rowToPool = (r) => normalizePoolItem({ id: r.id, title: r.title, ye
 
 /* ---------- Lesing og skriving ---------- */
 export async function fetchAll(sb) {
-  const [g, p] = await Promise.all([sb.from('games').select('*'), sb.from('higher_lower_games').select('*')]);
+  const [g, p, t] = await Promise.all([sb.from('games').select('*'), sb.from('higher_lower_games').select('*'),
+    sb.from('psn_trophies').select('*').order('earned_at', { ascending: false }).limit(200),
+  ]);
   if (g.error) throw g.error;
   return {
     games: (g.data || []).map(rowToGame).filter(Boolean),
     pool: p.error ? [] : (p.data || []).map(rowToPool).filter(Boolean),
+    trophies: t.error ? [] : normalizeTrophies(t.data),
     poolError: p.error || null,
   };
 }

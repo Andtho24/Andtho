@@ -1,4 +1,5 @@
 import { CalendarClock, ChevronRight, Clock, Flag, Gamepad2, Info, ListPlus, Pencil, Play, Plus, Trophy, Twitch } from 'lucide-react';
+import { CountUp, LiquidBar } from './fx';
 import Cover, { coverVars, useCoverColor, useCoverSrc } from './Cover';
 import { usePointerLight } from './Holo';
 import { Chip, LiveDot, PlatformBadge } from './ui';
@@ -65,15 +66,17 @@ function UpNextInner({ game, editMode, onOpen, onStart }) {
   const info = platformInfo(game.platform);
   const meta = [info.short, genreLabel(game.genre), game.releaseYear].filter(Boolean).join(' · ');
   const { rgb, ready } = useCoverColor(game.cover, game.title);
+  const light = usePointerLight();
   return (
     <div
       style={coverVars(rgb)}
-      className="mt-8 flex items-center gap-4 rounded-2xl bg-ink-850/80 p-3 ring-1 ring-inset ring-white/[0.08] backdrop-blur sm:gap-5 sm:p-4"
+      {...light}
+      className="glass spot mt-8 flex flex-wrap items-center gap-4 sm:flex-nowrap rounded-[1.4rem] p-3 sm:gap-5 sm:p-4"
     >
       <button
         type="button"
         onClick={() => onOpen(game.id)}
-        className="group flex min-w-0 flex-1 items-center gap-4 text-left sm:gap-5"
+        className="group flex min-w-0 flex-[1_1_100%] items-center gap-4 text-left sm:flex-1 sm:gap-5"
         aria-label={`Next up: ${game.title}. Show details`}
       >
         <span className="relative w-20 shrink-0 sm:w-24">
@@ -84,10 +87,10 @@ function UpNextInner({ game, editMode, onOpen, onStart }) {
           <span className="flex items-center gap-2 text-sm font-semibold text-cyan-300">
             <ListPlus size={16} /> Next up
           </span>
-          <span className="mt-1 block truncate font-display text-xl font-bold text-white transition-colors group-hover:text-cyan-200 sm:text-2xl">
+          <span className="mt-1 line-clamp-2 font-display text-xl leading-snug font-bold text-white transition-colors group-hover:text-cyan-200 sm:text-2xl">
             {game.title}
           </span>
-          <span className="mt-0.5 block truncate text-[13px] text-slate-400">
+          <span className="mt-0.5 block text-[13px] text-slate-400">
             {meta}
             {game.plannedFor ? ` · planned for ${fmtMonth(game.plannedFor)}` : ''}
           </span>
@@ -95,7 +98,7 @@ function UpNextInner({ game, editMode, onOpen, onStart }) {
         {!editMode && <ChevronRight size={20} className="shrink-0 text-slate-500 transition group-hover:text-cyan-300" />}
       </button>
       {editMode && (
-        <button type="button" onClick={() => onStart(game.id)} className="btn-ghost hidden shrink-0 px-3.5 sm:inline-flex">
+        <button type="button" onClick={() => onStart(game.id)} className="btn-ghost admin-fade relative z-[3] w-full rounded-full px-4 sm:w-auto">
           <Play size={16} /> Start as Now playing
         </button>
       )}
@@ -137,7 +140,7 @@ export default function NowPlaying({
               </p>
               <h1
                 id="np-title"
-                className="mt-2 font-display text-[clamp(2rem,4.2vw,3rem)] font-bold leading-[1.05] tracking-tight text-white"
+                className="mt-2 font-display text-[clamp(2.3rem,5vw,3.9rem)] font-extrabold leading-[1.02] tracking-[-0.025em] text-white [text-shadow:0_4px_40px_rgb(var(--cover)/0.35)]"
               >
                 {game.title}
               </h1>
@@ -147,54 +150,58 @@ export default function NowPlaying({
                 {game.releaseYear && <Chip>{game.releaseYear}</Chip>}
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px] text-slate-200">
-                {game.statusNote && (
-                  <span className="flex items-center gap-2 font-medium">
-                    <Trophy size={18} className="game-text shrink-0" />
-                    {game.statusNote}
-                  </span>
-                )}
-                {game.hours > 0 && (
-                  <span className="flex items-center gap-2 text-slate-300">
-                    <Clock size={16} className="text-slate-500" />
-                    {fmtHours(game.hours)} played so far
-                  </span>
+              {game.statusNote && (
+                <p className="mt-4 flex items-center gap-2 text-[15px] font-medium text-slate-200">
+                  <Trophy size={17} className="game-text shrink-0" />
+                  {game.statusNote}
+                </p>
+              )}
+              {/* To bokser med lik oppbygning (etikett + én linje), så de blir like høye uten tomrom. */}
+              <div className={`mt-5 grid max-w-xl gap-3 ${trophy ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-[auto] justify-start'}`}>
+                <div className="glass rounded-2xl px-4 py-3.5">
+                  <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                    <Clock size={13} /> Played
+                  </p>
+                  <p className="mt-2 font-mono text-[28px] font-bold leading-none text-white">
+                    <CountUp value={game.hours || 0} decimals={Number.isInteger(game.hours || 0) ? 0 : 1} />
+                    <span className="ml-1 text-[15px] text-slate-400">h</span>
+                  </p>
+                </div>
+                {trophy && (
+                  <div className="glass min-w-0 rounded-2xl px-4 py-3.5">
+                    <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                      <Trophy size={13} /> Trophies
+                    </p>
+                    <div className="mt-2 flex items-center gap-3 sm:gap-4">
+                      {trophy.total ? (
+                        <p className="shrink-0 whitespace-nowrap font-mono text-[28px] font-bold leading-none text-white">
+                          <CountUp value={trophy.earned} />
+                          <span className="text-[15px] text-slate-400">/{trophy.total}</span>
+                        </p>
+                      ) : null}
+                      <LiquidBar pct={trophy.pct} className="min-w-0 flex-1" label="Trophy progress" />
+                      <p className="shrink-0 font-mono text-[15px] font-bold leading-none text-cyan-300">
+                        <CountUp value={trophy.pct} />%
+                      </p>
+                    </div>
+                  </div>
                 )}
               </div>
 
-              {trophy && (
-                <div className="mt-4 max-w-md">
-                  <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className="text-slate-400">Trophies</span>
-                    <span className="font-display text-base font-semibold tabular-nums text-white">{trophyLong(trophy)}</span>
-                  </div>
-                  <div
-                    className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"
-                    role="progressbar"
-                    aria-valuenow={trophy.pct}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-label="Trophy progress"
-                  >
-                    <div className="game-bar h-full rounded-full transition-[width] duration-700" style={{ width: `${trophy.pct}%` }} />
-                  </div>
-                </div>
-              )}
-
-              <div className="mt-6 flex flex-wrap gap-3">
-                <a href={CHANNEL.twitch} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full bg-[#9146ff] pl-4 pr-5 font-semibold text-white shadow-[0_10px_30px_-12px_rgba(145,70,255,0.9)] transition hover:bg-[#a66bff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c4a5ff]">
-                  <Twitch size={18} strokeWidth={2.2} /> Watch on Twitch
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+                <a href={CHANNEL.twitch} target="_blank" rel="noopener noreferrer" className="col-span-2 btn rounded-full bg-[#9146ff] px-5 text-white shadow-[0_10px_30px_-10px_#9146ff] hover:bg-[#a970ff]">
+                  <Twitch size={18} /> Watch on Twitch
                 </a>
                 {editMode && (
-                  <button type="button" onClick={() => onFinish(game.id)} className="btn-ghost text-cyan-200 ring-cyan-400/50 hover:bg-cyan-400/10">
+                  <button type="button" onClick={() => onFinish(game.id)} className="btn-ghost admin-fade col-span-2 rounded-full px-5 text-cyan-200 ring-cyan-400/50 hover:bg-cyan-400/10">
                     <Flag size={17} /> Mark as completed
                   </button>
                 )}
-                <button type="button" onClick={() => onOpen(game.id)} className="btn-ghost">
+                <button type="button" onClick={() => onOpen(game.id)} className={`btn-ghost rounded-full px-5 ${editMode ? '' : 'col-span-2'}`}>
                   <Info size={18} /> Details
                 </button>
                 {editMode && (
-                  <button type="button" onClick={() => onEdit(game)} className="btn-ghost">
+                  <button type="button" onClick={() => onEdit(game)} className="btn-ghost admin-fade rounded-full px-5">
                     <Pencil size={16} /> Edit
                   </button>
                 )}

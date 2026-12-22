@@ -76,6 +76,16 @@ export const uid = () => {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 };
 
+/** «Today», «Yesterday», «3 days ago», ellers dato. */
+export function fmtAgo(ts, now = Date.now()) {
+  const day = (t) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+  const n = Math.round((day(now) - day(ts)) / 864e5);
+  if (n <= 0) return 'Today';
+  if (n === 1) return 'Yesterday';
+  if (n < 7) return `${n} days ago`;
+  return new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
 export const isUrl = (s) => /^https?:\/\//i.test(s || '');
 
 /**

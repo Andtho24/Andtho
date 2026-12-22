@@ -23,12 +23,12 @@ export default function Footer({ mode, editMode, canEdit, email, storageOk, onBa
       <div className="wrap grid gap-8 py-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
         <div>
           <BrandMark />
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[15px]">
-            <a href={CHANNEL.twitch} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-slate-300 hover:text-cyan-300">
+          <div className="mt-2 flex flex-wrap gap-x-5 text-[15px]">
+            <a href={CHANNEL.twitch} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 py-2.5 text-slate-300 hover:text-cyan-300">
               <Twitch size={16} /> {CHANNEL.twitchLabel}
             </a>
             {NAV.map((n) => (
-              <a key={n.id} href={n.href} className="text-slate-400 hover:text-white">
+              <a key={n.id} href={n.href} className="py-2.5 text-slate-400 hover:text-white">
                 {n.label}
               </a>
             ))}

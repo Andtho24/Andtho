@@ -51,7 +51,7 @@ function Meta({ game }) {
     items.push([Bookmark, 'Considering']);
   }
   return (
-    <span className="mt-1.5 flex min-h-[20px] flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-slate-400">
+    <span className="mt-1.5 flex min-h-[20px] flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12.5px] text-slate-400">
       {items.map(([Icon, text]) => (
         <span key={text} className="inline-flex items-center gap-1">
           <Icon size={13} className="text-slate-500" />
@@ -70,14 +70,15 @@ export default function GameCard({ game, upNextId, onOpen }) {
     <button
       type="button"
       onClick={() => onOpen(game.id)}
+      {...light}
+      style={{ viewTransitionName: `card-${String(game.id).replace(/[^a-zA-Z0-9_-]/g, '')}` }}
       className="group block w-full rounded-2xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-4 focus-visible:ring-offset-ink-900"
     >
       <span
-        {...(plat ? light : {})}
-        className={`relative block overflow-hidden rounded-2xl ring-1 transition duration-300 ${
+        className={`spot tilt3d relative block overflow-hidden rounded-[1.25rem] ring-1 transition-shadow duration-300 ${
           plat
-            ? 'holo ring-sky-200/30 group-hover:shadow-[0_18px_50px_-16px_rgba(147,197,253,.6)] group-hover:ring-sky-200/70'
-            : 'ring-white/10 group-hover:shadow-[0_18px_50px_-18px_rgba(34,211,238,.45)] group-hover:ring-cyan-400/60'
+            ? 'holo foil ring-sky-200/30 group-hover:shadow-[0_24px_60px_-16px_rgba(147,197,253,.65)] group-hover:ring-sky-200/70'
+            : 'ring-white/10 group-hover:shadow-[0_24px_60px_-18px_rgba(56,189,248,.5)] group-hover:ring-cyan-400/50'
         }`}
       >
         <Cover
@@ -97,7 +98,7 @@ export default function GameCard({ game, upNextId, onOpen }) {
         </span>
       </span>
       <span className="mt-3 block px-0.5">
-        <span className="block truncate font-semibold text-white transition-colors group-hover:text-cyan-300">
+        <span className="line-clamp-2 font-display font-bold leading-snug text-white transition-colors group-hover:text-cyan-300">
           {game.title}
         </span>
         <span className="block truncate text-sm text-slate-400">
