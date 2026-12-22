@@ -89,7 +89,7 @@ export default function StatsDashboard({ stats }) {
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Tile icon={CircleCheck} label="Games completed" num={stats.completed}>
-          <p className="text-[13px] text-slate-400">of {fmtInt(stats.total)} games in the log</p>
+          <p className="text-[13px] text-slate-400">of {fmtInt(stats.started)} {stats.started === 1 ? 'game' : 'games'} started</p>
         </Tile>
         <Tile iconNode={<PlatinumIcon className="h-5" glow={false} />} label="Platinum" num={stats.platinum} accent>
           <Meter tone="platinum" value={platRate} label={stats.completed ? `${platRate}% of completed games` : 'No completed games yet'} />

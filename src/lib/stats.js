@@ -39,7 +39,7 @@ export function computeStats(games) {
   const avg = scored.length ? Math.round((scored.reduce((a, x) => a + x.s, 0) / scored.length) * 10) / 10 : null;
 
   return {
-    total: games.length,
+    started: played.length, // fullført + spilles nå; ønskeliste og kommende teller ikke
     completed: done.length,
     platinum: done.filter((g) => g.platinum).length,
     hours: Math.round(hours * 10) / 10,
