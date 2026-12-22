@@ -70,7 +70,7 @@ export default function GameDetail({ game, trophies = [], editMode, isUpNext, on
             <Cover cover={game.cover} title={game.title} alt={`Cover for ${game.title}`} eager className="cover-ring relative rounded-2xl" />
           </div>
           {game.platinum && (
-            <div className="glass foil mb-2 flex items-center gap-2.5 rounded-2xl p-2.5 pr-4">
+            <div className="mb-2 flex items-center gap-2.5">
               <PlatinumIcon className="h-12" />
               <div>
                 <p className="font-display font-bold text-cyan-100">Platinum</p>
@@ -117,7 +117,7 @@ export default function GameDetail({ game, trophies = [], editMode, isUpNext, on
           )}
 
           {total != null && (
-            <div className="glass mt-6 p-4 sm:p-5">
+            <div className="mt-8 border-t border-white/10 pt-7">
               <div className="flex items-center gap-4">
                 <ScoreRing value={total} color={`rgb(${rgb})`} />
                 <div>
@@ -156,7 +156,7 @@ export default function GameDetail({ game, trophies = [], editMode, isUpNext, on
           {trophies.length > 0 && (
             <div className="mt-6">
               <h3 className="text-sm text-slate-400">Latest trophies</h3>
-              <ul className="-mx-2 mt-1">
+              <ul className="mt-1">
                 {trophies.slice(0, 5).map((t) => (
                   <TrophyRow key={t.id} t={t} />
                 ))}

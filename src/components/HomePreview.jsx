@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarClock, CircleCheck } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { PlatinumIcon } from './Platinum';
 import { HoloThumb } from './Holo';
 import { ScorePill } from './ui';
@@ -16,7 +16,7 @@ function Row({ game, onOpen }) {
       <button
         type="button"
         onClick={() => onOpen(game.id)}
-        className="group flex w-full items-center gap-4 rounded-xl p-2 text-left transition hover:bg-white/[0.04]"
+        className="group flex w-full items-center gap-4 rounded-xl py-2.5 text-left"
       >
         <HoloThumb game={game} className="w-16 rounded-lg ring-1 ring-white/10 sm:w-[72px]" />
         <span className="min-w-0 flex-1">
@@ -42,12 +42,11 @@ function Row({ game, onOpen }) {
   );
 }
 
-function Panel({ icon: Icon, title, games, empty, linkLabel, onLink, onOpen }) {
+function Panel({ title, games, empty, linkLabel, onLink, onOpen }) {
   return (
-    <div className="glass flex flex-col p-3 sm:p-4">
-      <div className="flex items-center justify-between gap-3 px-2 pb-2 pt-1">
-        <h3 className="flex min-w-0 items-center gap-2 font-display text-lg font-semibold text-white">
-          <Icon size={18} className="shrink-0 text-cyan-300" />
+    <div className="flex flex-col">
+      <div className="flex items-center mb-2 justify-between gap-3 border-b border-white/10 pb-2">
+        <h3 className="flex min-w-0 items-center gap-2 font-display text-xl font-bold text-white">
           <span className="truncate">{title}</span>
         </h3>
         <button
@@ -84,9 +83,8 @@ export default function HomePreview({ games, onOpen, onGo }) {
 
   return (
     <section className="wrap pb-16 lg:pb-20" aria-label="From the log">
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-x-16 gap-y-12 lg:grid-cols-2">
         <Panel
-          icon={CircleCheck}
           title="Recently completed"
           games={recent}
           empty="No completed games yet."
@@ -95,7 +93,6 @@ export default function HomePreview({ games, onOpen, onGo }) {
           onOpen={onOpen}
         />
         <Panel
-          icon={CalendarClock}
           title="Coming up on stream"
           games={upcoming}
           empty="No games planned yet."
