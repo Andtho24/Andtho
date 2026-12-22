@@ -1,32 +1,49 @@
+import { CircleCheck, Clock, Monitor, Star, Tag } from 'lucide-react';
 import { fmtHours, fmtInt, fmtScore } from '../lib/format';
 import { genreLabel } from '../lib/constants';
 
 const genreSub = (g) =>
   [`${g.count} ${g.count === 1 ? 'game' : 'games'} played`, `${fmtInt(g.hours)} h`, g.avg != null ? `average ${fmtScore(g.avg)}` : null].filter(Boolean).join(' · ');
+import { PlatinumIcon } from './Platinum';
+import { usePointerLight } from './Holo';
 import { CountUp, LiquidBar } from './fx';
 
-/** Ett stort tall rett på bakgrunnen, med forklaring under. */
-function Stat({ label, num, decimals = 0, unit, accent, sub }) {
+function Tile({ icon: Icon, iconNode, label, num, decimals = 0, unit, accent, children }) {
+  const light = usePointerLight();
   return (
-    <div className="flex flex-col-reverse justify-end">
-      <dt className="mt-3">
-        <span className="block text-[17px] font-semibold text-slate-200">{label}</span>
-        <span className="mt-0.5 block text-sm text-slate-400">{sub}</span>
-      </dt>
-      <dd className={`font-mono text-[52px] font-bold leading-none sm:text-[68px] ${accent ? 'text-cyan-300' : 'text-white'}`}>
+    <div {...light} className="glass spot flex flex-col p-4 sm:p-5">
+      <p className="flex items-center gap-2 text-sm text-slate-400">
+        {iconNode ?? <Icon size={16} className={accent ? 'text-cyan-300' : 'text-slate-500'} />}
+        {label}
+      </p>
+      <p className={`mt-3 font-mono text-[34px] font-bold leading-none sm:text-[42px] ${accent ? 'text-cyan-300 [text-shadow:0_0_24px_rgb(56_189_248/0.5)]' : 'text-white'}`}>
         {num == null ? '–' : <CountUp value={num} decimals={decimals} />}
-        {unit && <span className="ml-1 text-2xl font-semibold text-slate-500">{unit}</span>}
-      </dd>
+        {unit && <span className="ml-1 text-lg font-semibold text-slate-500">{unit}</span>}
+      </p>
+      <div className="mt-auto pt-4">{children}</div>
+    </div>
+  );
+}
+
+function Meter({ value, label, tone }) {
+  return (
+    <div>
+      <LiquidBar pct={Math.max(0, Math.min(100, value))} tone={tone} className="!h-2" />
+      <p className="mt-2 text-[13px] text-slate-400">{label}</p>
     </div>
   );
 }
 
 /** Liggende søyler: lederen glødende, resten dempet, verdien i monospace. */
-function BarPanel({ title, lead, leadSub, rows, empty }) {
+function BarPanel({ icon: Icon, title, lead, leadSub, rows, empty }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
+  const light = usePointerLight();
   return (
-    <div>
-      <p className="text-[15px] text-slate-400">{title}</p>
+    <div {...light} className="glass spot p-5 sm:p-6">
+      <p className="flex items-center gap-2 text-sm text-slate-400">
+        <Icon size={16} className="text-cyan-300" />
+        {title}
+      </p>
       {rows.length ? (
         <>
           <p className="mt-2 font-display text-3xl font-extrabold leading-tight tracking-tight text-white">{lead}</p>
@@ -70,17 +87,31 @@ export default function StatsDashboard({ stats }) {
         <p className="text-sm text-slate-400">Calculated automatically from the games in the log</p>
       </div>
 
-      <dl className="mt-9 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
-        <Stat label="Completed" num={stats.completed} sub={`of ${fmtInt(stats.total)} games in the log`} />
-        <Stat label="Platinum" num={stats.platinum} accent sub={stats.completed ? `${platRate}% of completed games` : 'No completed games yet'} />
-        <Stat label="Hours played" num={stats.hours} unit="h" sub={stats.hoursPerGame != null ? `About ${fmtInt(stats.hoursPerGame)} h per game` : 'Includes the game being played now'} />
-        <Stat label="Average score" num={stats.avg} decimals={1} sub={stats.best ? `Highest: ${stats.best.title} (${fmtScore(stats.best.score)})` : 'No scores yet'} />
-      </dl>
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <Tile icon={CircleCheck} label="Games completed" num={stats.completed}>
+          <p className="text-[13px] text-slate-400">of {fmtInt(stats.total)} games in the log</p>
+        </Tile>
+        <Tile iconNode={<PlatinumIcon className="h-5" glow={false} />} label="Platinum" num={stats.platinum} accent>
+          <Meter tone="platinum" value={platRate} label={stats.completed ? `${platRate}% of completed games` : 'No completed games yet'} />
+        </Tile>
+        <Tile icon={Clock} label="Hours played" num={stats.hours} unit="h">
+          <p className="text-[13px] text-slate-400">
+            {stats.hoursPerGame != null ? `About ${fmtInt(stats.hoursPerGame)} h per game` : 'Includes the game being played now'}
+          </p>
+        </Tile>
+        <Tile icon={Star} label="Average score" num={stats.avg} decimals={1} unit="/10">
+          <Meter
+            value={(stats.avg ?? 0) * 10}
+            label={stats.best ? `Highest: ${stats.best.title} (${fmtScore(stats.best.score)})` : 'No scores yet'}
+          />
+        </Tile>
+      </div>
 
-      <div className="mt-14 grid gap-x-16 gap-y-12 lg:grid-cols-2">
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
         {/* Med bare én plattform sier plattformpanelet ingenting – vis hvor timene har gått i stedet. */}
         {stats.platforms.length === 1 && stats.topGames.length > 1 ? (
           <BarPanel
+            icon={Clock}
             title="Most played game"
             lead={stats.topGames[0].title}
             leadSub={`${Math.round((stats.topGames[0].hours / stats.hours) * 100)}% of all hours on ${topPlat.name}`}
@@ -93,6 +124,7 @@ export default function StatsDashboard({ stats }) {
           />
         ) : (
           <BarPanel
+            icon={Monitor}
             title="Most played platform"
             lead={topPlat?.name}
             leadSub={topPlat ? `${fmtInt(topPlat.hours)} hours across ${topPlat.count} games` : ''}
@@ -106,6 +138,7 @@ export default function StatsDashboard({ stats }) {
           />
         )}
         <BarPanel
+          icon={Tag}
           title="Favourite genre"
           lead={topGenre && genreLabel(topGenre.name)}
           leadSub={topGenre ? genreSub(topGenre) : ''}

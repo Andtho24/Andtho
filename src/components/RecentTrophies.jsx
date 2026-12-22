@@ -4,10 +4,10 @@ import { PlatinumIcon } from './Platinum';
 import { fmtAgo } from '../lib/format';
 
 const METAL = {
-  bronze: { label: 'Bronze', icon: 'text-orange-300' },
-  silver: { label: 'Silver', icon: 'text-slate-200' },
-  gold: { label: 'Gold', icon: 'text-amber-300' },
-  platinum: { label: 'Platinum', icon: '' },
+  bronze: { label: 'Bronze', icon: 'text-orange-300', bg: 'bg-orange-400/10 ring-orange-300/25' },
+  silver: { label: 'Silver', icon: 'text-slate-200', bg: 'bg-slate-200/10 ring-slate-200/25' },
+  gold: { label: 'Gold', icon: 'text-amber-300', bg: 'bg-amber-300/10 ring-amber-300/30' },
+  platinum: { label: 'Platinum', icon: '', bg: 'bg-sky-300/10 ring-sky-200/40' },
 };
 
 /** Ett trofé. Skjulte trofeer (ofte historien) viser navnet først når noen ber om det. */
@@ -15,9 +15,9 @@ export function TrophyRow({ t, gameTitle, onOpen }) {
   const [shown, setShown] = useState(!t.hidden);
   const m = METAL[t.type];
   return (
-    <li className="flex items-center gap-4 border-b border-white/[0.07] py-4">
-      <span className="grid w-10 shrink-0 place-items-center" title={m.label}>
-        {t.type === 'platinum' ? <PlatinumIcon className="h-11" alt="Platinum" /> : <Trophy size={30} strokeWidth={1.7} className={m.icon} aria-label={m.label} />}
+    <li className="flex items-center gap-3.5 rounded-xl p-2">
+      <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ring-1 ring-inset ${m.bg}`} title={m.label}>
+        {t.type === 'platinum' ? <PlatinumIcon className="h-9" alt="Platinum" /> : <Trophy size={22} className={m.icon} aria-label={m.label} />}
       </span>
       <div className="min-w-0 flex-1">
         {shown ? (
@@ -61,7 +61,7 @@ export default function RecentTrophies({ trophies, games, onOpen }) {
         </h2>
         {week > 0 && <p className="text-sm text-slate-400">{week} in the last 7 days</p>}
       </div>
-      <ul className="mt-4 grid gap-x-16 lg:grid-cols-2">
+      <ul className="glass mt-6 grid gap-x-8 gap-y-1 p-3 sm:p-4 lg:grid-cols-2">
         {list.map((t) => (
           <TrophyRow key={t.id} t={t} gameTitle={byId.get(t.gameId).title} onOpen={() => onOpen(t.gameId)} />
         ))}

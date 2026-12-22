@@ -71,7 +71,7 @@ function UpNextInner({ game, editMode, onOpen, onStart }) {
     <div
       style={coverVars(rgb)}
       {...light}
-      className="mt-10 flex flex-wrap items-center gap-4 border-t border-white/10 pt-7 sm:flex-nowrap sm:gap-5"
+      className="glass spot mt-8 flex flex-wrap items-center gap-4 sm:flex-nowrap rounded-[1.4rem] p-3 sm:gap-5 sm:p-4"
     >
       <button
         type="button"
@@ -144,34 +144,51 @@ export default function NowPlaying({
               >
                 {game.title}
               </h1>
-              <p className="mt-3 text-[17px] text-slate-300">
-                {[game.platform, genreLabel(game.genre), game.releaseYear, game.statusNote].filter(Boolean).join(' · ')}
-              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <PlatformBadge platform={game.platform} full />
+                {game.genre && <Chip>{genreLabel(game.genre)}</Chip>}
+                {game.releaseYear && <Chip>{game.releaseYear}</Chip>}
+              </div>
 
-              {/* Tallene står fritt på bakgrunnen, uten bokser. Linja hører bare til trofeene. */}
-              <dl className="mt-7 flex items-start gap-9 sm:gap-14">
-                <div className="flex flex-col-reverse">
-                  <dt className="mt-2 text-[15px] text-slate-400">played</dt>
-                  <dd className="font-mono text-[38px] font-bold leading-none text-white sm:text-[46px]">
+              {game.statusNote && (
+                <p className="mt-4 flex items-center gap-2 text-[15px] font-medium text-slate-200">
+                  <Trophy size={17} className="game-text shrink-0" />
+                  {game.statusNote}
+                </p>
+              )}
+              {/* To bokser med lik oppbygning (etikett + én linje), så de blir like høye uten tomrom. */}
+              <div className={`mt-5 grid max-w-xl gap-3 ${trophy ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-[auto] justify-start'}`}>
+                <div className="glass rounded-2xl px-4 py-3.5">
+                  <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                    <Clock size={13} /> Played
+                  </p>
+                  <p className="mt-2 font-mono text-[28px] font-bold leading-none text-white">
                     <CountUp value={game.hours || 0} decimals={Number.isInteger(game.hours || 0) ? 0 : 1} />
-                    <span className="ml-1 text-[20px] text-slate-400">h</span>
-                  </dd>
+                    <span className="ml-1 text-[15px] text-slate-400">h</span>
+                  </p>
                 </div>
                 {trophy && (
-                  <div className="flex min-w-0 max-w-[300px] flex-1 flex-col-reverse">
-                    <dt className="mt-2 text-[15px] text-slate-400">
-                      {trophy.total ? `trophies, ${trophy.pct}%` : 'of the trophies'}
-                      <LiquidBar pct={trophy.pct} className="mt-2.5 !h-1.5" label="Trophy progress" />
-                    </dt>
-                    <dd className="font-mono text-[38px] font-bold leading-none text-white sm:text-[46px]">
-                      <CountUp value={trophy.total ? trophy.earned : trophy.pct} />
-                      <span className="ml-0.5 text-[20px] text-slate-400">{trophy.total ? `/${trophy.total}` : '%'}</span>
-                    </dd>
+                  <div className="glass min-w-0 rounded-2xl px-4 py-3.5">
+                    <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                      <Trophy size={13} /> Trophies
+                    </p>
+                    <div className="mt-2 flex items-center gap-3 sm:gap-4">
+                      {trophy.total ? (
+                        <p className="shrink-0 whitespace-nowrap font-mono text-[28px] font-bold leading-none text-white">
+                          <CountUp value={trophy.earned} />
+                          <span className="text-[15px] text-slate-400">/{trophy.total}</span>
+                        </p>
+                      ) : null}
+                      <LiquidBar pct={trophy.pct} className="min-w-0 flex-1" label="Trophy progress" />
+                      <p className="shrink-0 font-mono text-[15px] font-bold leading-none text-cyan-300">
+                        <CountUp value={trophy.pct} />%
+                      </p>
+                    </div>
                   </div>
                 )}
-              </dl>
+              </div>
 
-              <div className="mt-8 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
                 <a href={CHANNEL.twitch} target="_blank" rel="noopener noreferrer" className="col-span-2 btn rounded-full bg-[#9146ff] px-5 text-white shadow-[0_10px_30px_-10px_#9146ff] hover:bg-[#a970ff]">
                   <Twitch size={18} /> Watch on Twitch
                 </a>
@@ -180,11 +197,11 @@ export default function NowPlaying({
                     <Flag size={17} /> Mark as completed
                   </button>
                 )}
-                <button type="button" onClick={() => onOpen(game.id)} className={`btn rounded-full px-4 text-slate-200 hover:bg-white/10 hover:text-white ${editMode ? '' : 'col-span-2'}`}>
+                <button type="button" onClick={() => onOpen(game.id)} className={`btn-ghost rounded-full px-5 ${editMode ? '' : 'col-span-2'}`}>
                   <Info size={18} /> Details
                 </button>
                 {editMode && (
-                  <button type="button" onClick={() => onEdit(game)} className="btn admin-fade rounded-full px-4 text-slate-200 hover:bg-white/10 hover:text-white">
+                  <button type="button" onClick={() => onEdit(game)} className="btn-ghost admin-fade rounded-full px-5">
                     <Pencil size={16} /> Edit
                   </button>
                 )}
