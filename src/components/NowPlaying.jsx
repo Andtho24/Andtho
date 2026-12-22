@@ -1,4 +1,4 @@
-import { CalendarClock, ChevronRight, Clock, Flag, Gamepad2, Info, ListPlus, Pencil, Play, Plus, Radio, Trophy } from 'lucide-react';
+import { CalendarClock, ChevronRight, Clock, Flag, Gamepad2, Info, ListPlus, Pencil, Play, Plus, Trophy, Twitch } from 'lucide-react';
 import Cover, { coverVars, useCoverColor, useCoverSrc } from './Cover';
 import { usePointerLight } from './Holo';
 import { Chip, LiveDot, PlatformBadge } from './ui';
@@ -182,8 +182,8 @@ export default function NowPlaying({
               )}
 
               <div className="mt-6 flex flex-wrap gap-3">
-                <a href={CHANNEL.twitch} target="_blank" rel="noopener noreferrer" className="btn-primary">
-                  <Radio size={18} /> Watch on Twitch
+                <a href={CHANNEL.twitch} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full bg-[#9146ff] pl-4 pr-5 font-semibold text-white shadow-[0_10px_30px_-12px_rgba(145,70,255,0.9)] transition hover:bg-[#a66bff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c4a5ff]">
+                  <Twitch size={18} strokeWidth={2.2} /> Watch on Twitch
                 </a>
                 {editMode && (
                   <button type="button" onClick={() => onFinish(game.id)} className="btn-ghost text-cyan-200 ring-cyan-400/50 hover:bg-cyan-400/10">

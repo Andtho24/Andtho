@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Plus, Radio } from 'lucide-react';
+import { Eye, EyeOff, Plus, Twitch } from 'lucide-react';
 import { BRAND, CHANNEL } from '../lib/constants';
 
 export const NAV = [
@@ -48,11 +48,11 @@ export default function Header({ view, editMode, canEdit, viewerPreview, onToggl
             href={CHANNEL.twitch}
             target="_blank"
             rel="noopener noreferrer"
-            className={`h-11 items-center gap-2 rounded-lg px-3 text-[15px] text-slate-300 transition hover:bg-white/5 hover:text-white lg:inline-flex ${
+            className={`h-11 items-center gap-2 rounded-full bg-[#9146ff] pl-3.5 pr-4 text-[15px] font-semibold text-white shadow-[0_8px_24px_-10px_rgba(145,70,255,0.9)] transition hover:bg-[#a66bff] lg:inline-flex ${
               editMode ? 'hidden' : 'inline-flex'
             }`}
           >
-            <Radio size={16} /> Twitch
+            <Twitch size={17} strokeWidth={2.2} /> Twitch
           </a>
 
           {canEdit && (
