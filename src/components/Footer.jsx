@@ -1,4 +1,4 @@
-import { Database, Download, LogIn, LogOut, Radio, RotateCcw } from 'lucide-react';
+import { Database, Download, LogIn, LogOut, RotateCcw, Twitch } from 'lucide-react';
 import { BrandMark, NAV } from './Header';
 import { CHANNEL } from '../lib/constants';
 
@@ -25,7 +25,7 @@ export default function Footer({ mode, editMode, canEdit, email, storageOk, onBa
           <BrandMark />
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[15px]">
             <a href={CHANNEL.twitch} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-slate-300 hover:text-cyan-300">
-              <Radio size={16} /> {CHANNEL.twitchLabel}
+              <Twitch size={16} /> {CHANNEL.twitchLabel}
             </a>
             {NAV.map((n) => (
               <a key={n.id} href={n.href} className="text-slate-400 hover:text-white">
