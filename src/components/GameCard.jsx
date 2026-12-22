@@ -1,9 +1,9 @@
-import { Bookmark, CalendarCheck, CalendarClock, Clock, ListPlus, Trophy } from 'lucide-react';
+import { Bookmark, CalendarCheck, CalendarClock, Clock, Infinity as Endless, ListPlus, Trophy } from 'lucide-react';
 import Cover from './Cover';
 import { HoloLayers, usePointerLight } from './Holo';
 import { LiveDot, PlatformBadge, PlatinumMark, ScorePill } from './ui';
 import { fmtHours, fmtMonth, scoreOf, trophyInfo, trophyShort } from '../lib/format';
-import { genreLabel } from '../lib/constants';
+import { genreLabel, verdictOf } from '../lib/constants';
 
 function StatusChip({ status, upNext }) {
   const base =
@@ -26,6 +26,12 @@ function StatusChip({ status, upNext }) {
         <CalendarClock size={13} /> Upcoming
       </span>
     );
+  if (status === 'ongoing')
+    return (
+      <span className={`${base} text-emerald-200 ring-emerald-300/35`}>
+        <Endless size={14} /> Endless
+      </span>
+    );
   if (status === 'backlog')
     return (
       <span className={`${base} text-slate-100 ring-white/15`}>
@@ -42,7 +48,7 @@ function Meta({ game }) {
     if (game.hours) items.push([Clock, fmtHours(game.hours, true)]);
     if (game.completedDate) items.push([CalendarCheck, fmtMonth(game.completedDate, true)]);
     if (t?.total && !game.platinum) items.push([Trophy, trophyShort(t)]);
-  } else if (game.status === 'playing') {
+  } else if (game.status === 'playing' || game.status === 'ongoing') {
     if (game.hours) items.push([Clock, fmtHours(game.hours, true)]);
     if (t) items.push([Trophy, t.total ? `${trophyShort(t)} · ${t.pct}%` : trophyShort(t)]);
   } else if (game.status === 'planned') {
@@ -105,6 +111,7 @@ export default function GameCard({ game, upNextId, onOpen }) {
           {[genreLabel(game.genre), game.releaseYear].filter(Boolean).join(' · ')}
         </span>
         <Meta game={game} />
+        {verdictOf(game) && <span className={`mt-1 block text-[13px] font-semibold ${verdictOf(game).tone.split(' ')[0]}`}>{verdictOf(game).label}</span>}
       </span>
     </button>
   );

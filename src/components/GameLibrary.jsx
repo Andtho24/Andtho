@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { withTransition } from './fx';
-import { ArrowUpDown, Bookmark, CalendarClock, CircleCheck, Gamepad2, Dices, LayoutGrid, Library, Monitor, Plus, Radio, Search, Tag, Trophy, X } from 'lucide-react';
+import { ArrowUpDown, Bookmark, CalendarClock, CircleCheck, Gamepad2, Dices, Infinity as Endless, LayoutGrid, Library, Monitor, Plus, Radio, Search, Tag, Trophy, X } from 'lucide-react';
 import GameCard from './GameCard';
 import { SelectBox } from './ui';
 import { PlatinumIcon } from './Platinum';
@@ -11,10 +11,11 @@ const TABS = [
   { id: 'all', label: 'All', icon: LayoutGrid },
   { id: 'playing', label: 'Now playing', icon: Radio },
   { id: 'completed', label: 'Completed', icon: CircleCheck },
+  { id: 'ongoing', label: 'Endless', icon: Endless },
   { id: 'planned', label: 'Upcoming', icon: CalendarClock },
   { id: 'backlog', label: 'Wishlist', icon: Bookmark },
 ];
-const RANK = { playing: 0, completed: 1, planned: 2, backlog: 3 };
+const RANK = { playing: 0, completed: 1, ongoing: 2, planned: 3, backlog: 4 };
 
 function sortGames(list, sort) {
   const byTitle = (a, b) => a.title.localeCompare(b.title, 'en');
@@ -41,7 +42,7 @@ export default function GameLibrary({ games, upNextId, ui, setUi, editMode, onOp
   const set = (patch) => withTransition(() => setUi((u) => ({ ...u, ...patch })));
 
   const counts = useMemo(() => {
-    const c = { all: games.length, playing: 0, completed: 0, planned: 0, backlog: 0 };
+    const c = { all: games.length, playing: 0, completed: 0, ongoing: 0, planned: 0, backlog: 0 };
     for (const g of games) if (g.status in c) c[g.status] += 1;
     return c;
   }, [games]);

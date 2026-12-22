@@ -74,7 +74,7 @@ function BarPanel({ icon: Icon, title, lead, leadSub, rows, empty }) {
 }
 
 export default function StatsDashboard({ stats }) {
-  const platRate = stats.completed ? Math.round((stats.platinum / stats.completed) * 100) : 0;
+  const platRate = stats.completed ? Math.round((stats.platinumDone / stats.completed) * 100) : 0;
   const topPlat = stats.platforms[0];
   const topGenre = stats.genres[0];
 
@@ -89,14 +89,14 @@ export default function StatsDashboard({ stats }) {
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Tile icon={CircleCheck} label="Games completed" num={stats.completed}>
-          <p className="text-[13px] text-slate-400">of {fmtInt(stats.total)} games in the log</p>
+          <p className="text-[13px] text-slate-400">of {fmtInt(stats.total)} story games in the log</p>
         </Tile>
         <Tile iconNode={<PlatinumIcon className="h-5" glow={false} />} label="Platinum" num={stats.platinum} accent>
           <Meter tone="platinum" value={platRate} label={stats.completed ? `${platRate}% of completed games` : 'No completed games yet'} />
         </Tile>
         <Tile icon={Clock} label="Hours played" num={stats.hours} unit="h">
           <p className="text-[13px] text-slate-400">
-            {stats.hoursPerGame != null ? `About ${fmtInt(stats.hoursPerGame)} h per game` : 'Includes the game being played now'}
+            {stats.hoursPerGame != null ? `About ${fmtInt(stats.hoursPerGame)} h per story game` : 'Includes the game being played now'}
           </p>
         </Tile>
         <Tile icon={Star} label="Average score" num={stats.avg} decimals={1} unit="/10">

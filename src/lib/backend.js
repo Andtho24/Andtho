@@ -1,3 +1,4 @@
+import { normalizeTrophies } from './trophies';
 import { pageHtml } from './template';
 import { normalizeGame, normalizePool } from './storage';
 
@@ -20,7 +21,7 @@ export function readEmbedded() {
     if (!el) return null;
     const data = JSON.parse(el.textContent);
     if (!Array.isArray(data?.games)) return null;
-    return { games: data.games.map(normalizeGame).filter(Boolean), pool: normalizePool(data.pool) };
+    return { games: data.games.map(normalizeGame).filter(Boolean), pool: normalizePool(data.pool), trophies: normalizeTrophies(data.trophies) };
   } catch {
     return null;
   }

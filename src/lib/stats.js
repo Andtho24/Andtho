@@ -3,10 +3,11 @@ import { scoreOf } from './format';
 /** Regner ut alle tallene til stats-dashboardet fra spillene. */
 export function computeStats(games) {
   const done = games.filter((g) => g.status === 'completed');
-  const played = games.filter((g) => g.status === 'completed' || g.status === 'playing');
+  const played = games.filter((g) => ['completed', 'playing', 'ongoing'].includes(g.status));
+  // Endeløse spill teller i timene, men ikke i snittet per spill (900 timer NHL sier ikke noe om lengden på et spill).
+  const story = played.filter((g) => g.status !== 'ongoing' && g.hours > 0);
   const scored = done.map((g) => ({ g, s: scoreOf(g) })).filter((x) => x.s != null);
   const hours = played.reduce((sum, g) => sum + (Number(g.hours) || 0), 0);
-  const withHours = played.filter((g) => g.hours > 0).length;
 
   const best = scored.sort((a, b) => b.s - a.s || (b.g.completedDate || '').localeCompare(a.g.completedDate || ''))[0] ?? null;
 
@@ -39,11 +40,12 @@ export function computeStats(games) {
   const avg = scored.length ? Math.round((scored.reduce((a, x) => a + x.s, 0) / scored.length) * 10) / 10 : null;
 
   return {
-    total: games.length,
+    total: games.filter((g) => g.status !== 'ongoing').length,
     completed: done.length,
-    platinum: done.filter((g) => g.platinum).length,
+    platinum: games.filter((g) => g.platinum).length,
+    platinumDone: done.filter((g) => g.platinum).length,
     hours: Math.round(hours * 10) / 10,
-    hoursPerGame: withHours ? Math.round(hours / withHours) : null,
+    hoursPerGame: story.length ? Math.round(story.reduce((n, g) => n + Number(g.hours), 0) / story.length) : null,
     avg,
     best: best ? { title: best.g.title, score: best.s, id: best.g.id } : null,
     platforms,

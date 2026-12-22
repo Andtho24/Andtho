@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bookmark, CalendarClock, CircleCheck, ImageUp, Link2, ListPlus, Minus, Plus, Radio, Trash2, Trophy, Upload } from 'lucide-react';
+import { Bookmark, CalendarClock, CircleCheck, ImageUp, Infinity as Endless, Link2, ListPlus, Minus, Plus, Radio, Trash2, Trophy, Upload } from 'lucide-react';
 import Cover from './Cover';
 import { LiveDot, Modal, SelectBox } from './ui';
 import { PlatinumIcon } from './Platinum';
-import { CRITERIA, GENRES, PLATFORMS, STATUS, STATUS_NOTES, STATUS_ORDER } from '../lib/constants';
+import { CRITERIA, GENRES, PLATFORMS, STATUS, STATUS_NOTES, STATUS_ORDER, VERDICTS, looksEndless } from '../lib/constants';
 import { fmtScore, isImagePath, isUrl, MONTH_NAMES, scoreLabel, thisMonth, totalScore, uid } from '../lib/format';
 import { normalizeGame, processImageFile } from '../lib/storage';
 
-const STATUS_ICON = { playing: Radio, completed: CircleCheck, planned: CalendarClock, backlog: Bookmark };
+const STATUS_ICON = { playing: Radio, completed: CircleCheck, ongoing: Endless, planned: CalendarClock, backlog: Bookmark };
 const DEFAULT_RATINGS = Object.fromEntries(CRITERIA.map((c) => [c.key, 7.5]));
 const pct = (v, min, max) => `${((v - min) / (max - min)) * 100}%`;
 
@@ -213,7 +213,7 @@ const listNames = (gs) => gs.map((x) => `“${x.title}”`).join(' and ');
 function FrontPagePicker({ g, setG, others, demote, setDemote }) {
   const playingOthers = others.filter((x) => x.status === 'playing');
   const currentNext = others.find((x) => x.upNext && x.status !== 'playing' && x.status !== 'completed');
-  if (g.status === 'completed') return null;
+  if (g.status === 'completed' || g.status === 'ongoing') return null;
   if (g.status === 'playing') {
     return (
       <div className="rounded-xl bg-cyan-400/[0.07] p-3.5 text-[15px] ring-1 ring-inset ring-cyan-400/25">
@@ -302,7 +302,7 @@ export default function GameForm({ initial, preset, games = [], shared, storeCov
     setG((p) => ({
       ...p,
       status: s,
-      upNext: s === 'playing' || s === 'completed' ? false : p.upNext,
+      upNext: ['playing', 'completed', 'ongoing'].includes(s) ? false : p.upNext,
       completedDate: s === 'completed' && !p.completedDate ? thisMonth() : p.completedDate,
     }));
   const others = games.filter((x) => x.id !== initial?.id);
@@ -565,7 +565,7 @@ export default function GameForm({ initial, preset, games = [], shared, storeCov
               <span id="f-status-label" className="label">
                 Status
               </span>
-              <div role="radiogroup" aria-labelledby="f-status-label" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div role="radiogroup" aria-labelledby="f-status-label" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {STATUS_ORDER.map((s) => {
                   const Icon = STATUS_ICON[s];
                   const on = g.status === s;
@@ -585,6 +585,14 @@ export default function GameForm({ initial, preset, games = [], shared, storeCov
                   );
                 })}
               </div>
+              {g.status !== 'ongoing' && looksEndless(g.title) && (
+                <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-emerald-400/[0.07] px-3.5 py-2.5 text-[15px] text-emerald-100 ring-1 ring-inset ring-emerald-300/25">
+                  <span className="flex-1">This looks like a game without an ending.</span>
+                  <button type="button" onClick={() => setStatus('ongoing')} className="btn-ghost h-10 px-3.5 text-sm">
+                    <Endless size={16} /> Make it Endless
+                  </button>
+                </p>
+              )}
               <div className="mt-3">
                 <FrontPagePicker g={g} setG={setG} others={others} demote={demote} setDemote={setDemote} />
               </div>
@@ -700,6 +708,50 @@ export default function GameForm({ initial, preset, games = [], shared, storeCov
                 </div>
                 <TrophyFields earned={g.trophiesEarned} total={g.trophiesTotal} onChange={setTrophies} />
                 <RatingEditor ratings={g.ratings} onChange={setRating} />
+              </>
+            )}
+
+            {g.status === 'ongoing' && (
+              <>
+                <div>
+                  <span id="f-verdict-label" className="label">
+                    Verdict
+                  </span>
+                  <div role="radiogroup" aria-labelledby="f-verdict-label" className="grid gap-2 sm:grid-cols-2">
+                    {VERDICTS.map((v) => {
+                      const on = g.ratings.verdict === v.id;
+                      return (
+                        <button
+                          key={v.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          onClick={() => setRating('verdict', on ? undefined : v.id)}
+                          className={`h-11 rounded-xl px-3.5 text-[15px] font-medium ring-1 ring-inset transition ${
+                            on ? `bg-white/[0.08] ${v.tone}` : 'bg-ink-950/70 text-slate-300 ring-white/10 hover:text-white hover:ring-white/20'
+                          }`}
+                        >
+                          {v.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-1.5 text-[13px] text-slate-400">Endless games don’t get a 1–10 score and stay out of the top list. You can change the verdict whenever you like.</p>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field id="f-note" label="What are you doing in it now?">
+                    <input id="f-note" value={g.statusNote} onChange={(e) => set('statusNote', e.target.value)} placeholder="E.g. Be a Pro, season 2" className="field" autoComplete="off" />
+                  </Field>
+                  <Field id="f-hours" label="Hours played so far">
+                    <input id="f-hours" type="number" inputMode="decimal" min="0" step="0.5" value={g.hours} onChange={(e) => set('hours', e.target.value)} placeholder="0" className="field" />
+                  </Field>
+                </div>
+                <div className="grid items-start gap-4 sm:grid-cols-2">
+                  <TrophyFields earned={g.trophiesEarned} total={g.trophiesTotal} onChange={setTrophies} />
+                  <Field id="f-platinum" label="Platinum">
+                    <PlatinumToggle checked={g.platinum} onChange={setPlatinum} />
+                  </Field>
+                </div>
               </>
             )}
 

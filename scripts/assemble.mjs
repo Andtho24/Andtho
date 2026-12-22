@@ -21,5 +21,5 @@ const seed = process.env.SEED_FILE ? JSON.parse(readFileSync(process.env.SEED_FI
 const games = seed ? seed.games : SAMPLE_GAMES;
 const pool = seed?.pool ?? [];
 
-writeFileSync('dist/index.html', pageHtml({ css, js, games, pool }));
+writeFileSync('dist/index.html', pageHtml({ css, js, games, pool, trophies: seed?.trophies ?? [] }));
 console.log(`dist/index.html skrevet (${games.length} spill, ${pool.length} i spillpoolen, ${Math.round((js.length + css.length) / 1024)} kB kode)`);

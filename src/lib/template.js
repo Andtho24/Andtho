@@ -19,9 +19,9 @@ const LOADING =
 
 const SCRIPT_END = '</' + 'script>';
 
-export const dataJson = (games, pool = []) => JSON.stringify({ version: 2, games, pool }).replace(/</g, '\\u003c');
+export const dataJson = (games, pool = [], trophies = []) => JSON.stringify({ version: 2, games, pool, trophies }).replace(/</g, '\\u003c');
 
-export function pageHtml({ css, js, games, pool = [] }) {
+export function pageHtml({ css, js, games, pool = [], trophies = [] }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,7 +30,7 @@ ${HEAD}
 </head>
 <body>
 <div id="root">${LOADING}</div>
-<script type="application/json" id="thorsno-data">${dataJson(games, pool)}${SCRIPT_END}
+<script type="application/json" id="thorsno-data">${dataJson(games, pool, trophies)}${SCRIPT_END}
 <script type="module" id="app-js">${js}${SCRIPT_END}
 </body>
 </html>
