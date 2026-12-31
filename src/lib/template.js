@@ -32,6 +32,7 @@ ${HEAD}
 <div id="root">${LOADING}</div>
 <script type="application/json" id="thorsno-data">${dataJson(games, pool, trophies)}${SCRIPT_END}
 <script type="module" id="app-js">${js}${SCRIPT_END}
+<script src="https://andtho24.github.io/hub/bar.js" defer>${SCRIPT_END}
 </body>
 </html>
 `;
