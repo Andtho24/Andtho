@@ -4,8 +4,8 @@ import { BookOpen, Gamepad2, Palette, Music, Sparkles } from 'lucide-react';
 export const BRAND = 'Andtho';
 export const CHANNEL = {
   name: 'Andtho',
-  twitch: 'https://www.twitch.tv/andtho',
-  twitchLabel: 'twitch.tv/andtho',
+  twitch: 'https://www.twitch.tv/andtho_',
+  twitchLabel: 'twitch.tv/andtho_',
 };
 
 export const STATUS_ORDER = ['playing', 'completed', 'planned', 'backlog'];
